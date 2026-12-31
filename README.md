@@ -21,7 +21,8 @@
 
 ## 安装
 
-Operit 内（推荐）：导入 `operit-pkg/artifacts/code_radar.toolpkg`，在包管理中启用。
+Operit 内（推荐）：从市场搜索「AI 代码评分雷达」（条目 `package-code-radar-artifact-1-8-0`）安装，
+或直接导入 release 附件 `code_radar.toolpkg`，在包管理中启用。
 
 ```bash
 operit2 package import /path/to/code_radar.toolpkg
