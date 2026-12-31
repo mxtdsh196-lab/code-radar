@@ -1,0 +1,184 @@
+# 市场发布说明（code-radar）
+
+> 发布 Operit 市场时直接复制。字段对应市场条目：`title / description / author / categoryId / 资源包`
+
+---
+
+## title
+
+```
+AI 代码评分雷达
+```
+
+## categoryId
+
+```
+dev_code
+```
+
+## author
+
+```
+mxtdsh196-lab
+```
+
+---
+
+## description（市场短描述，直接粘贴）
+
+```
+写完代码自动打分：13 个采集器（AILINTER / FixMySlop / slop-detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改文件后下一轮自动提示，也可当工具主动调。给出 PASS/WARN/FAIL/BLOCKED + 0-100 健康分 + 逐维度明细，带 SARIF 与 CI 退出码。
+```
+
+---
+
+## detail（市场长描述，直接粘贴）
+
+```markdown
+# 代码写完，先问一句「多少分」
+
+AI 写完代码，你只能靠肉眼看。这个包把它变成一条确定性的流水线：
+13 个工具各自跑出结构化结果，归一化成「越高越健康」，加权成一个 0-100 的分，再拿硬门禁一票否决。
+
+---
+
+## 能做什么
+
+- **改完代码自动提示**——不拦截工具、不阻塞回复，只在下一轮消息前附上 `<code_radar_hint>`，告诉你刚改了哪个文件、怎么跑分
+- **`code_radar_score` 工具**——AI 可自己调，传 `target` 返回 verdict
+- **硬门禁不可稀释**——密钥、严重漏洞、Rigour FAIL、安全高危、Kotlin error、
+  `prove` HOLD，任一命中就 `BLOCKED`，`score=null`
+- **不会静默变 0**——某维度 unavailable 时权重重新归一化，`coverage` 报告实际覆盖了多少权重
+- **CI 入口**——`--fail-under N` + `--sarif out.sarif` + `--quiet`，exit 0/1/2
+
+---
+
+## 评分口径
+
+| 工具 | 原始分 | 方向 | 处理 |
+|---|---|---|---|
+| AILINTER | 0-100 quality | 越高越好 | 直接用 |
+| FixMySlop | 0-100 slop | 越高越糟 | `100 - s` |
+| ai_slop_detector | 0-100 deficit | 越高越糟 | `100 - s` |
+| RevHive | 0-100 risk | 越高越危险 | `100 - s`（无 key 不参与） |
+| Rigour | PASS/FAIL/ERROR | 门禁 | 不参与加权 |
+| codelens | 0-100 health | 越高越好 | 参考维度 |
+| jscpd | 重复行 % | 越高越糟 | `100 - p` |
+
+**加权**（实测校准，不是拍脑袋）：
+
+- 默认：`ai_slop_detector 0.60 / AILINTER 0.25 / FixMySlop 0.15`
+- 标记语言（html/css/vue/svelte…）：`FixMySlop 1.00`
+
+校准语料：24 个文件 4 档植入缺陷，Spearman ρ：ai_slop_detector −1.00、ailinter −0.95、
+fixmyslop −0.95、codelens −0.95、jscpd −0.80。
+**旧权重 0.40/0.35/0.25 对 tier0 与 tier1 都打 100.0（完全无区分度）**，新表给出 100 / 88.2 / 73.7 / BLOCKED。
+
+---
+
+## 硬门禁
+
+- `rigour verdict = FAIL/ERROR`
+- `ailinter secrets_found > 0` 或 `critical_vulns > 0`
+- `safe-anything` high/critical > 0
+- `detekt` warning ≥ 5 或 error > 0
+- `prove acceptance = HOLD`（警告被改名/隐藏，不是真修）
+
+---
+
+## 13 个采集器
+
+AILINTER、FixMySlop、RevHive、Rigour、OpenCodeReview、
+slop-detector（AI slop + prove）、codelens（65+ 语言健康分）、
+jscpd（220+ 语言重复率）、safe-anything（安全+agent 配置）、
+KarpeSlop（TS/JS slop index）、codemetrics（每函数认知复杂度）、
+detekt（Kotlin）、prove（修复真实性）。
+
+缺失的采集器标 `available: false`，不会打断其他工具。
+
+---
+
+## 多语言
+
+Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS。
+
+---
+
+## 两个真坑（已修）
+
+- **AILINTER 对 HTML/CSS 是空分**（`IsCodeLanguage=false` 时给 100 分）——必须标 N/A，否则盖掉真实信号
+- **codelens 对 HTML 返回 `score=0` 但 `assessment=insufficient-data`**——必须判 `scored`，否则吃一个假 0
+
+---
+
+## 快速开始
+
+```
+用 code_radar_score 给 src/app.py 打个分
+```
+
+或者改完文件直接问：
+
+```
+这个改动怎么样？
+```
+
+（自动提示会把路径和调用方式告诉你）
+
+---
+
+## 已知限制
+
+- 权重校准语料是人造的（n=24，全 Python），结论只覆盖缺陷密度，不代表人类评审意见
+- RevHive 没 LLM_API_KEY 时永远 unavailable
+- `prove` 需要先手动 `slop-detector snapshot` 存快照
+
+---
+
+代码开源：https://github.com/mxtdsh196-lab/code-radar
+Bug 和需求欢迎提 issue。
+```
+
+---
+
+## 资源文件
+
+```
+operit-pkg/artifacts/code_radar.toolpkg
+大小：需在构建后填
+sha256：需在构建后填
+Release：v1.8.0
+```
+
+## 提交参数
+
+```bash
+operit2 market publish artifact toolpkg \
+  "AI 代码评分雷达" \
+  @market-description.txt \
+  @market-detail.txt \
+  dev_code \
+  true \
+  1.8.0 \
+  toolpkg_v2 \
+  @market-changelog.txt \
+  code-radar \
+  com.operit.code_radar \
+  github_release_asset \
+  <release asset URL> \
+  mxtdsh196-lab \
+  code-radar \
+  v1.8.0 \
+  code_radar.toolpkg \
+  <sha256> \
+  2.0.1
+```
+
+## 提交步骤（网页端）
+
+1. 打开 Operit 市场发布页
+2. 类型选 **ToolPkg**
+3. 填 title、description（上面那段）、categoryId `dev_code`
+4. 上传 `operit-pkg/artifacts/code_radar.toolpkg`
+5. 关联仓库填 `https://github.com/mxtdsh196-lab/code-radar`
+6. 提交审核
