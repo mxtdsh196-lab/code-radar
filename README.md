@@ -1,0 +1,135 @@
+# code-radar
+
+给 AI 写代码打综合分：13 个采集器各自输出结构化结果，归一化加权 + 硬门禁，得到一个 0-100 的健康分。
+
+写完代码后自动提示，不靠手打 prompt。包形态是 Operit ToolPkg：改文件后在下一轮消息前自动附上 `<code_radar_hint>`，同时暴露 `code_radar_score` 工具让 AI 自己跑。
+
+```
+改代码 ──► 采集 13 个工具 ──► 归一化（同向化）──► 门禁 ──► 加权 ──► verdict JSON
+            collect.py              code_radar.py
+```
+
+## 功能
+
+- **一句话跑分**：`code_radar_score(target)` → `status` / `score` / 各维度健康分 / `gates`
+- **13 个采集器**：AILINTER、FixMySlop、RevHive、Rigour、OpenCodeReview、slop-detector、codelens、jscpd、safe-anything、KarpeSlop、codemetrics、detekt、prove
+- **硬门禁不可稀释**：密钥、严重漏洞、Rigour FAIL、安全高危、Kotlin error、`prove` HOLD → `BLOCKED`，`score=null`
+- **不会静默变 0**：某维度 unavailable 时权重重新归一化，`coverage` 报告实际覆盖
+- **多语言**：Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS
+- **CI 入口**：`--fail-under N`、`--sarif PATH`、`--quiet`，exit 0/1/2
+- **权重有校准依据**：24 文件 4 档植入缺陷语料，见 [calibrate/CALIBRATION.md](calibrate/CALIBRATION.md)
+
+## 安装
+
+Operit 内（推荐）：导入 `operit-pkg/artifacts/code_radar.toolpkg`，在包管理中启用。
+
+```bash
+operit2 package import /path/to/code_radar.toolpkg
+operit2 package enable com.operit.code_radar
+```
+
+命令行使用：
+
+```bash
+python3 collect.py /path/to/repo --out raw.json
+python3 code_radar.py --input raw.json --lang /path/to/repo
+```
+
+依赖：`ailinter`、`fixmyslop`、`rigour`、`slop-detector`、`codelens`、`jscpd`、`safe-anything`、`codemetrics`；`detekt` 需 Java 21。缺失的采集器标为 `available: false`，不会打断其他工具。
+
+## 使用
+
+### 自动提示（Operit）
+
+修改文件（`write_file` / `edit_file` / 终端写入）后，下一轮消息前会自动附加：
+
+```
+<code_radar_hint>
+刚改过的文件：/path/to/file.py
+可调用工具 code_radar_score:code_radar_score 传 {'target': '/path/to/file.py'} 真跑一次评分
+</code_radar_hint>
+```
+
+不拦截工具调用，不阻塞回复。
+
+### AI 主动打分
+
+```
+code_radar_score:code_radar_score {"target": "/path/to/file.py"}
+```
+
+返回：
+
+```json
+{"status": "PASS", "score": 92.23, "base_score": 92.23,
+ "language_family": "default", "coverage": 1.0,
+ "gates": [],
+ "extra_dimensions": {"codelens": {"health": 98.0, "grade": "A"}, ...}}
+```
+
+可选 `proveBefore`：传入修复前的 slop-detector 快照，验证修复是否真实。
+
+### CI 门禁
+
+```bash
+python3 code_radar.py --input raw.json --fail-under 80 --sarif out.sarif --quiet
+```
+
+| 退出码 | 含义 |
+|---|---|
+| 0 | 通过 |
+| 1 | 分数低于阈值 / FAIL |
+| 2 | 硬门禁命中（BLOCKED） |
+
+## 评分口径
+
+| 工具 | 原始分 | 方向 | 处理 |
+|---|---|---|---|
+| AILINTER | 0-100 quality | 越高越好 | 直接用 |
+| FixMySlop | 0-100 slop | **越高越糟** | `100 - s` |
+| ai_slop_detector | 0-100 deficit | **越高越糟** | `100 - s` |
+| RevHive | 0-100 risk | **越高越危险** | `100 - s`（无 key 时不参与） |
+| Rigour | PASS/FAIL/ERROR | 门禁 | 不参与加权 |
+| codelens | 0-100 health | 越高越好 | 参考维度 |
+| jscpd | 重复行 % | **越高越糟** | `100 - p` |
+
+**加权**（2026-12-31 校准）：
+
+- 默认语言：`ai_slop_detector 0.60 / AILINTER 0.25 / FixMySlop 0.15`
+- 标记语言（html/css/vue/svelte…）：`FixMySlop 1.00`（AILINTER 对 HTML 空分，ai_slop_detector 不收 HTML）
+- 某维度 unavailable → 权重重新归一化，`coverage` 报告覆盖
+
+**硬门禁**（任一命中 → `BLOCKED`，`score=null`）：
+
+- `rigour verdict = FAIL/ERROR`
+- `ailinter secrets_found > 0` 或 `critical_vulns > 0`
+- `safe_anything` high/critical > 0
+- `detekt` warning ≥ 5 或 error > 0
+- `prove acceptance = HOLD`（警告被改名/隐藏而不是真修）
+
+## 目录结构
+
+```
+code_radar.py       归一化 + 门禁 + 加权，输出 verdict；--self-test 7/7
+collect.py          并发调用 13 个采集器（ThreadPoolExecutor），落盘一份 raw JSON
+score_hook.py       Claude Code / Cursor 的 hook 入口（快路径）
+install_hooks.py    往仓库写 .claude/settings.json / .cursor/hooks.json（幂等）
+operit-pkg/        Operit ToolPkg：自动提示钩子 + code_radar_score 工具
+  code_radar/dist/main.js               prompt 注入 hook
+  code_radar/packages/code_radar_score.js 评分工具子包
+  artifacts/code_radar.toolpkg          成品
+calibrate/          权重校准：语料生成 + 结果 + CALIBRATION.md
+research/           外部项目调研（GitHub 全量扫描，448 候选）
+```
+
+## 注意事项
+
+- **AILINTER 对 HTML/CSS 是空分**（`IsCodeLanguage=false` 时给 100）—— 必须标 N/A，不能让它盖掉真实信号
+- **slop-detector 的 JSON 字段是 `deficit_score`**，不是 `score`
+- **codelens 对 HTML 返回 `score=0` 但 `assessment=insufficient-data`** —— 必须判 `scored`，否则吃一个假 0
+- **`slop-detector prove` 能区分真修与藏告警**：真修 `REVIEWABLE/FIXED_CANDIDATE`，改名隐藏 `HOLD/symbol_removed`
+- 权重校准语料是人造的（n=24，全 Python），结论只覆盖缺陷密度维度，不代表人类评审意见
+
+## License
+
+MIT
