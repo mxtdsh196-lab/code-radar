@@ -145,9 +145,9 @@ Bug 和需求欢迎提 issue。
 
 ```
 operit-pkg/artifacts/code_radar.toolpkg
-大小：需在构建后填
-sha256：需在构建后填
-Release：v1.8.0
+大小：6750 字节
+sha256：eb6c9a0d773a152952fe03c5a59fe5a65ac29600fef8bf412eaecaaeb256761a
+Release：v1.8.0 — https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.8.0
 ```
 
 ## 提交参数
@@ -165,20 +165,27 @@ operit2 market publish artifact toolpkg \
   code-radar \
   com.operit.code_radar \
   github_release_asset \
-  <release asset URL> \
+  https://github.com/mxtdsh196-lab/code-radar/releases/download/v1.8.0/code_radar.toolpkg \
   mxtdsh196-lab \
   code-radar \
   v1.8.0 \
   code_radar.toolpkg \
-  <sha256> \
+  eb6c9a0d773a152952fe03c5a59fe5a65ac29600fef8bf412eaecaaeb256761a \
   2.0.1
 ```
 
 ## 提交步骤（网页端）
 
 1. 打开 Operit 市场发布页
-2. 类型选 **ToolPkg**
+2. 类型选 **package（ToolPkg）**
 3. 填 title、description（上面那段）、categoryId `dev_code`
 4. 上传 `operit-pkg/artifacts/code_radar.toolpkg`
 5. 关联仓库填 `https://github.com/mxtdsh196-lab/code-radar`
 6. 提交审核
+
+## 发布状态（2026-12-31）
+
+- 条目 ID：`package-code-radar-artifact-1-8-0`
+- 状态：`pending`（已提交审核，等待市场审核通过）
+- 仓库：https://github.com/mxtdsh196-lab/code-radar
+- Release：https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.8.0
