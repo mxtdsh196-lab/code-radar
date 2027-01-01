@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "toolpkg_id": "com.operit.code_radar",
-  "version": "2.1.1",
+  "version": "2.2.1",
   "api_version": "2.0.1",
   "author": [
     "mxtdsh196-lab"
@@ -12,8 +12,8 @@
     "en": "Code & Process Radar"
   },
   "description": {
-    "zh": "改动后自动提示，可主动调用评分：13 个采集器（AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改动文件后下一轮自动附上提示，调用 code_radar_score 工具才真正出分，返回 PASS/WARN/FAIL/BLOCKED、0-100 健康分、逐维度明细与门禁。 2.0 新增过程维度：恢复力（STATE.md）/ 保真度（版本与 sha 一致性、REQ 台账）/ 效率（错误复发）。",
-    "en": "Automatic hint after edits, on-demand scoring: 13 collectors (AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt ...) normalized and weighted with non-overridable hard gates. Edits attach a hint on the next turn; call the code_radar_score tool to actually run a score and get PASS/WARN/FAIL/BLOCKED, a 0-100 health score, per-dimension detail and gates. 2.0 adds process dimensions: recovery (STATE.md), fidelity (version/sha consistency, REQ ledger), efficiency (error recurrence)."
+    "zh": "改动后自动提示，按需评分：13 个采集器（AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt 等）。改动文件后下一轮自动附上提示；默认只提示不自动跑分，需要分数时调用 code_radar_score 工具。计分项：ai_slop_detector / AILINTER / FixMySlop（按语言加权）；门禁项：密钥、严重漏洞、Rigour FAIL、安全高危、Kotlin error、prove HOLD、缺依赖（任一命中即 BLOCKED，score=null）；参考项：codelens / jscpd / karpeslop / codemetrics / detekt / OpenCodeReview（不进总分）。另含过程评分 process_radar_score（保真度/效率/恢复力）。返回 0-100 健康分、逐维度明细与门禁原因。",
+    "en": "Hint after edits, on-demand scoring: 13 collectors. Default is hint-only (no auto scoring); call code_radar_score for a real score. Weighted: ai_slop_detector / AILINTER / FixMySlop. Gates: secrets, critical vulns, Rigour FAIL, safety high/critical, Kotlin errors, prove HOLD, missing deps (any hit = BLOCKED, score=null). Reference-only: codelens / jscpd / karpeslop / codemetrics / detekt / OpenCodeReview. Also ships process_radar_score (fidelity / efficiency / recovery)."
   },
   "enabled_by_default": true,
   "subpackages": [
