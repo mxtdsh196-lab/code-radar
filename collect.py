@@ -630,6 +630,16 @@ def main() -> int:
         "detekt": (lambda: collect_detekt(target, cwd)) if has_kotlin else (lambda: skip("no Kotlin in target")),
         "prove": lambda: collect_prove(target, cwd, args.prove_before),
     }
+    # If the target is a file with no supported code extension, do not fabricate a
+    # score: every collector returns available=false / NOT_SCORED so the aggregator
+    # never emits PASS 100 for a document, config or shell script.
+    CODE_EXT = {".py",".js",".jsx",".ts",".tsx",".mjs",".cjs",".go",".rs",".java",".kt",".kts",
+                ".c",".cc",".cpp",".h",".hpp",".cs",".rb",".php",".swift",".scala",".lua",".pl",".r",".m",".mm",
+                ".html",".htm",".css",".scss",".sass",".less",".vue",".svelte",".astro",".sql"}
+    if target.is_file() and target.suffix.lower() not in CODE_EXT:
+        reason = "non-code file (" + target.suffix.lower() + "): no code-quality collector applies"
+        jobs = {k: (lambda r=reason: skip(r)) for k in jobs}
+
     raw = {"target": str(target), "missing_dependencies": missing_deps,
            "install_hint": ("Install missing tools: " + ", ".join(missing_deps)) if missing_deps else ""}
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
