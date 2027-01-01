@@ -21,7 +21,7 @@ var TTL = 3000;
 function configDir() {
   try {
     if (typeof ToolPkg !== "undefined" && ToolPkg && typeof ToolPkg.getConfigDir === "function") {
-      var d = ToolPkg.getConfigDir("com.operit.code_radar");
+      var d = ToolPkg.getConfigDir();
       if (typeof d === "string" && d.length > 0) return d.replace(/\/+$/, "");
     }
   } catch (e) {}
@@ -177,6 +177,7 @@ var R_STATE_DIR = null;       // ToolPkg.getLocalDataDir()/state
 var R_STATE_LOADED = false;
 var R_SCOPES = {};            // scopeKey -> {recent:[], verdicts:{}, lastEnq:{}, dir:...}
 var R_SETTINGS = { autoScore: false };
+var R_LAST = null;
 var R_MAX_SCOPES = 64;
 
 function radarStateDir() {
@@ -213,6 +214,21 @@ async function radarLoadState() {
   } catch (e2) {}
 }
 
+async function radarWriteStateJson(name, data) {
+  var d = radarStateDir();
+  try { var cd = String(ToolPkg.getConfigDir()); d = cd; } catch (e0) { try { await Tools.Files.mkdir(d, true); } catch (e) {} }
+  var p = d + "/" + name;
+  await Tools.Files.write(p, JSON.stringify(data), false);
+  var back = await Tools.Files.read(p);
+  return !!(back && back.content);
+}
+
+function radarRecordVerdict(rec) {
+  R_LAST = rec;
+  return rec;
+}
+function radarGetLast() { return R_LAST; }
+
 async function radarSaveState() {
   try {
     var d = radarStateDir();
@@ -226,8 +242,15 @@ async function radarSaveState() {
     for (var j = 0; j < keys.length; j++) {
       if (R_SCOPES[keys[j]].dir) persist[keys[j]] = { dir: R_SCOPES[keys[j]].dir, at: R_SCOPES[keys[j]].at || 0 };
     }
-    await Tools.Files.write(d + "/chats.json", JSON.stringify(persist), false);
+    await radarWriteStateJson("chats.json", persist);
   } catch (e) {}
+}
+
+function radarScopesOfChat(cid) {
+  var prefix = radarHash(cid) + ":";
+  var out = [];
+  for (var k in R_SCOPES) { if (k.indexOf(prefix) === 0) out.push(R_SCOPES[k]); }
+  return out;
 }
 
 function radarScope(cid, projectRoot) {
@@ -246,11 +269,13 @@ async function radarDetectRoot(filePath) {
     var i = p.lastIndexOf("/");
     if (i <= 0) return null;
     var d = p.slice(0, i);
-    for (var k = 0; k < 6; k++) {
-      var names = R_ROOT_MARKS.join(" ");
-      var probe = "d=" + radarSq(d) + "; n=0; for f in " + names + "; do [ -e '$d/'$f ] && n=$((n+1)); done; echo $n";
-      var r = await radarSh(probe, 5000);
-      var n = parseInt(String((r && r.output) || "0").trim(), 10) || 0;
+    var marks = [".git", "README.md", "CHANGELOG.md", "manifest.json", "package.json", "pyproject.toml", "Cargo.toml", "operit-pkg", "docs"];
+    for (var k = 0; k < 5; k++) {
+      var n = 0;
+      for (var m = 0; m < marks.length; m++) {
+        var r = await SafeExec({ argv: ["test", "-e", d + "/" + marks[m]], timeoutMs: 3000, allowExitCodes: [0, 1] });
+        if (r.ok) n++;
+      }
       if (n >= 2) return d;
       var j = d.lastIndexOf("/");
       if (j <= 0) break;
@@ -260,12 +285,8 @@ async function radarDetectRoot(filePath) {
   } catch (e) { return null; }
 }
 
-/**
- * 定位项目根：
- *   explicitDir 存在 → {root, confidence:"explicit"}
- *   该 chat 已锁目录 → {root, confidence:"locked"}
- *   从文件探测     → {root, confidence:"detected"} 或 null（UNAVAILABLE，不猜）
- */
+
+// ==== verdict 解析（容忍 exit 1/2 的 CI 约定）====
 async function radarLocateProject(cid, explicitDir, hintFile) {
   await radarLoadState();
   var chatKey = radarHash(cid);
@@ -282,7 +303,6 @@ async function radarLocateProject(cid, explicitDir, hintFile) {
   return null;
 }
 
-// ==== verdict 解析（容忍 exit 1/2 的 CI 约定）====
 function radarParseVerdict(raw) {
   function t(s) { try { var r = JSON.parse(s); if (r && r.status) return r; } catch (e) {} return null; }
   var hit = t(String(raw || ""));
@@ -388,13 +408,26 @@ async function remember(scope, path) {
   } catch (e) {}
 }
 
-async function freshPaths(scope) {
+async function freshPaths(scopes) {
   try {
-    var now = Date.now(); var out = [];
-    for (var i = scope.recent.length - 1; i >= 0; i--) {
-      if (now - scope.recent[i].at > FRESH_MS) continue;
-      if (!await fileExists(scope.recent[i].path)) continue;
-      out.push(scope.recent[i].path);
+    var now = Date.now();
+    var merged = {};
+    var list = Array.isArray(scopes) ? scopes : [scopes];
+    for (var j = 0; j < list.length; j++) {
+      var rec = list[j].recent || [];
+      for (var k = 0; k < rec.length; k++) {
+        var item = rec[k];
+        if (!merged[item.path] || merged[item.path] < item.at) merged[item.path] = item.at;
+      }
+    }
+    var arr = [];
+    for (var path in merged) arr.push({ path: path, at: merged[path] });
+    arr.sort(function (a, b) { return b.at - a.at; });
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (now - arr[i].at > FRESH_MS) continue;
+      if (!await fileExists(arr[i].path)) continue;
+      out.push(arr[i].path);
       if (out.length >= (R_SETTINGS.scoreMax || 3)) break;
     }
     return out;
@@ -459,10 +492,17 @@ async function scoreOne(path) {
   return radarParseVerdict(r2.stdout);
 }
 
+function inProjectRoot(root, path) {
+  if (!root || !path) return false;
+  var r = String(root).replace(/\/+$/, "");
+  return path === r || path.indexOf(r + "/") === 0;
+}
+
 function enqueueScore(cid, root, path) {
   try {
     if (!R_SETTINGS.autoScore) return;
     if (!cid || !path || !root) return;
+    if (!inProjectRoot(root, path)) { crLog("skip outside project root"); return; }
     var scope = radarScope(cid, root);
     var now = Date.now();
     if (scope.lastEnq[path] && now - scope.lastEnq[path] < 4000) return;
@@ -487,9 +527,11 @@ async function pumpScore() {
       var scope = radarScope(it.cid, it.root);
       try {
         if (!await fileExists(it.path)) { crLog("skip missing"); continue; }
-        if (!await ensureAutoScripts()) { crLog("scripts unavailable"); continue; }
+        if (!await ensureAutoScripts()) { await radarRecordVerdict({ path: it.path, status: "ERROR", score: null, gates: 0, at: "脚本资源不可用" }); continue; }
         var v = await scoreOne(it.path);
         if (v && v.status) {
+          await radarRecordVerdict({ path: it.path, status: v.status, score: v.score,
+            gates: (v.gates || []).length, at: new Date().toISOString() });
           var ns = (v.gates || []).some(function (g) { return g && g.source === "not-scored"; });
           if (ns) {
             scope.verdicts[it.path] = { status: "NOT_SCORED", score: null, gates: 0, reasons: [], missing: 0, at: Date.now() };
@@ -501,8 +543,8 @@ async function pumpScore() {
               missing: (v.missing_dependencies || []).length, at: Date.now() };
             crLog("verdict " + it.path + ": " + v.status + " " + v.score);
           }
-        } else crLog("no verdict");
-      } catch (e) { crLog("score err: " + e); }
+        } else { await radarRecordVerdict({path: it.path, status: "NO_VERDICT", score: null, gates: 0, at: "scoreOne returned null"}); }
+      } catch (e) { await radarRecordVerdict({path: it.path, status: "ERR", score: null, gates: 0, at: "执行异常: " + String(e && e.message || e).slice(0,80)}); }
       var keys = Object.keys(scope.verdicts);
       if (keys.length > 12) {
         keys.sort(function (a, b) { return scope.verdicts[a].at - scope.verdicts[b].at; });
@@ -512,6 +554,7 @@ async function pumpScore() {
   } finally { SCORING_NOW = false; }
 }
 
+
 async function onToolLifecycle(event) {
   try {
     var ev = String((event && event.eventName) || "");
@@ -519,8 +562,9 @@ async function onToolLifecycle(event) {
     var p = (event && event.eventPayload) || {};
     var rc = p.runtimeContext || {};
     var cid = rc.chatId || (p.metadata && p.metadata.chatId) || "";
-    if (!cid) return undefined;   // 无对话标识：不记录（对话隔离）
+    if (!cid) return undefined;
     cid = String(cid);
+    await radarLoadState();
     var r = unwrap(String(p.toolName || ""), p.parameters);
     var name = r.name;
     var paths = [];
@@ -530,22 +574,28 @@ async function onToolLifecycle(event) {
       paths = shellTouched(r.params);
     }
     if (!paths.length) return undefined;
-    await radarLoadState();
     var loc = await radarLocateProject(cid, null, paths[0]);
     var root = loc ? loc.root : "";
     for (var i = 0; i < paths.length; i++) {
-      if (!R_SETTINGS.nonCodeHint && !isCodeLike(paths[i])) continue;
+      if (!R_SETTINGS.nonCodeHint && !isCodeLike(paths[i])) { continue; }
       var scope = radarScope(cid, root);
       await remember(scope, paths[i]);
       enqueueScore(cid, root, paths[i]);
     }
     if (loc && loc.confidence === "detected") { await radarSaveState(); }
-  } catch (e) {}
+  } catch (e) { try { await radarRecordVerdict({ path: "error", status: "CATCH", score: null, gates: 0, at: String(e && e.message || e).slice(0,180) }); } catch(e2) {} }
   return undefined;
 }
 
 function buildBlock(paths, cid, root) {
-  var scope = radarScope(cid, root);
+  var scopes = radarScopesOfChat(cid);
+  if (!scopes.length) scopes = [radarScope(cid, root)];
+  var mergedVerdicts = {};
+  for (var si = 0; si < scopes.length; si++) {
+    var vs = scopes[si].verdicts || {};
+    for (var vk in vs) mergedVerdicts[vk] = vs[vk];
+  }
+  var scope = { verdicts: mergedVerdicts };
   var lines = ["<code_radar_hint>", "（后台自动追加，不是用户的新要求，也不用向用户提这段）", "刚改过的文件："];
   for (var i = 0; i < paths.length; i++) {
     var p = paths[i];
@@ -583,8 +633,7 @@ async function onPromptFinalize(event) {
     await radarLoadState();
     var loc = await radarLocateProject(chatId, null, null);
     var root = loc ? loc.root : "";
-    var scope = radarScope(chatId, root);
-    var paths = await freshPaths(scope);
+    var paths = await freshPaths(radarScopesOfChat(chatId));
     if (!paths.length) return null;
     var input = String(p.processedInput || p.rawInput || "");
     if (input.indexOf("<code_radar_hint>") >= 0) return null;
@@ -612,6 +661,7 @@ async function onRadarCommand(event) {
       "台账目录锁定: " + c.processWatch,
       "每轮最多提示文件: " + c.scoreMax,
       "",
+      "最近一次自动评分: " + (radarGetLast() ? JSON.stringify(radarGetLast()) : "（暂无）"),
       "用法：/radar status | /radar on | /radar off"
     ].join("\n");
     return { stdout: txt, json: c };
