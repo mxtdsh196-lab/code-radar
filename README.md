@@ -46,7 +46,7 @@ python3 code_radar.py --input raw.json --lang /path/to/repo
 
 ## 使用
 
-### 自动提示（Operit）
+### 自动提示 + 后台自动评分（Operit）
 
 修改文件（`write_file` / `edit_file` / 终端写入）后，下一轮消息前会自动附加：
 
@@ -58,6 +58,8 @@ python3 code_radar.py --input raw.json --lang /path/to/repo
 ```
 
 不拦截工具调用，不阻塞回复。
+
+检测到写入后还会**后台自动跑一次真评分**，下一轮 hint 里直接带 verdict（如 `PASS 99.75`）——不需要额外叫一次工具。
 
 ### AI 主动打分
 
@@ -154,6 +156,10 @@ python3 code_radar.py --input raw.json --fail-under 80 --sarif out.sarif --quiet
 - **codelens 对 HTML 返回 `score=0` 但 `assessment=insufficient-data`** —— 必须判 `scored`，否则吃一个假 0
 - **`slop-detector prove` 能区分真修与藏告警**：真修 `REVIEWABLE/FIXED_CANDIDATE`，改名隐藏 `HOLD/symbol_removed`
 - 权重校准语料是人造的（n=24，全 Python），结论只覆盖缺陷密度维度，不代表人类评审意见
+
+## 上游与参考
+
+采集器、过程评分设计的来源与出处见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
 
 ## License
 
