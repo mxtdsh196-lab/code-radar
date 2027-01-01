@@ -1,5 +1,45 @@
 # Changelog
 
+## 3.0.7 — 2027-01-01
+
+- 修复 SafeExec 的 CR_EC 标记剥离：正则误写成字面 `\\s*`，残留标记导致 JSON 解析失败（「no verdict (exit=0)」的真凶）。
+
+## 3.0.6 — 2027-01-01
+
+- 宿主 JS 引擎无 `btoa`：radarB64 手写 UTF-8 安全 base64，roundtrip 验证通过。
+
+## 3.0.5 — 2027-01-01
+
+- **脚本落地改为 base64 管道**：`radarWriteFile` 弃用 heredoc（`printf %s <b64> | base64 -d > path`），消除转义/分隔符冲突这一类问题；三处写入统一走它，写入后 `[ -s ]` 验证。
+
+## 3.0.4 — 2027-01-01
+
+- `__CORE__` 注入标记补进三个模板（此前 build_pack 的替换从未命中，包文件缺 core 定义导致 crLog/radarSq 未定义）；release_check 已含 `node --check`，但函数引用错误要到运行时才炸——3.0.3 的教训：语法检查 ≠ 引用检查。
+
+## 3.0.3 — 2027-01-01
+
+- 修复 `crLog is not defined`：日志 helper 移入 core.js 单一真源（process/score 模板引用但未定义）。
+
+## 3.0.2 — 2027-01-01
+
+- **脚本落地文件丢失自愈**：三个 JS 入口的 `ensure*` 不再只信内存变量——每次调用先 `test -s` 验证脚本文件真实存在，丢失则重新从包资源解出。修复「/tmp 文件被清后工具永久失效」。
+- 修复过程：删掉 /tmp 文件后仍返回旧结果 → 揭示 `if (PROCESS_PY) return true` 的假就绪。v3 验收矩阵「hiddenExec 超时后队列能恢复」一项的前置条件。
+
+## 3.0.1 — 2027-01-01
+
+- 打包顺序修复：3.0.0 的 zip 里 process_radar.py 是修补前的旧版（外部项目兼容未生效）。3.0.1 重新同步资源。
+
+## 3.0.0 — 2027-01-01
+
+**架构重构**：JS 三处重复代码收敛到 `src/core.js` 单一真源，`tools/build_pack.py` 生成 dist。
+
+- **SafeExec**：统一 shell 执行入口，argv 引用拼接 + 退出码白名单（FAIL=1/BLOCKED=2 是 CI 约定）。
+- **Scope 状态层**：scope = chatId+projectRoot（双 hash 脱敏），上限 64 个；状态文件优先 `ToolPkg.getLocalDataDir()/state/`，不再硬编码 `/storage/...`。
+- **ProjectLocator**：显式 dir > 已锁目录 > 标志物探测（含 package.json/pyproject/Cargo.toml）；失败返回 UNAVAILABLE 不猜。
+- **外部项目兼容**：版本一致性需 ≥2 个版本源；无 artifact/REQ 不再误拦；无 manifest 的普通 Python 项目可评分（FAIL 32.5 而非 BLOCKED）。
+- **发行门禁**：新增 `tools/release_check.py`（26 项检查：版本/sha/zip 内容/资源一致/语法/自测/gitleaks 标记），不通过禁止发布。
+- **SECURITY.md**：写明最小权限模型（默认只提示、默认只读、autoScore 需显式开启）。
+
 ## 2.2.1 — 2027-01-01
 
 - 补齐 2.2.0 漏掉的两处：`top_errors` 只返回 category+count（patch 中断导致没写入）；外部项目兼容（`_find_any` 发现行）实际未落盘，本次重打补丁并验证。
