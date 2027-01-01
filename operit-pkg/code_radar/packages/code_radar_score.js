@@ -33,84 +33,255 @@
   ]
 }
 */
-
 "use strict";
+// ==== radar core（单一真源；dist 产物由 tools/build_pack.py 生成）====
+// SafeExec / Scope / ProjectLocator / 资源落地 / verdict 解析
 
-// 脚本由包自身提供（manifest.resources）解出到 proot 可见的临时目录，
-// 不依赖开发机路径，也不依赖 VFS 与 proot 的路径映射关系。
-var RADAR = "";
-var COLLECT_PY = "";
-var RADAR_PY = "";
-var RADAR_DIR = "/tmp/.code_radar_pkg";
-var LOAD_PROMISE = null;
+function crLog(m) { try { if (typeof console !== "undefined" && console.info) console.info("[cr] " + m); } catch (e) {} }
 
-/** shell 单引号安全引用：任何字符都只会作为数据传递。 */
-function q(v) {
+function radarSq(v) {
   return "'" + String(v).replace(/'/g, "'\\''") + "'";
 }
+var radarSqAlias = radarSq;   // 兼容旧名 q
 
-/** 带引号 heredoc 写 proot 侧脚本，分隔符随机防撞。 */
-async function writeProotFile(path, content) {
-  var body = String(content);
-  var delim = "CR_EOF_" + Date.now() + "_" + Math.floor(Math.random() * 1000000000);
-  while (body.indexOf(delim) >= 0) delim += "x";
-  var cmd = "mkdir -p " + q(RADAR_DIR) + " && cat > " + q(path) + " <<'" + delim + "'\n" +
-            body + "\n" + delim;
-  var r = await sh(cmd, 20000);
-  if (r && r.exitCode && r.exitCode !== 0) {
-    throw new Error("write failed: " + ((r && r.output) || r.exitCode));
-  }
+function radarSh(cmd, timeoutMs) {
+  return Tools.System.terminal.hiddenExec(cmd, { timeoutMs: timeoutMs || 60000 });
 }
 
-/** 两个脚本都写好才标记就绪；并发调用共享同一个 Promise，避免半初始化。 */
-function ensureScripts() {
-  if (RADAR_PY && COLLECT_PY) return Promise.resolve(true);
+/**
+ * SafeExec：唯一的 shell 执行入口。
+ * argv 逐个经 sq() 引用后拼 接；allowExitCodes 之外的退出码视为失败。
+ * 失败时 stdout 不进入 prompt；调用方只拿到结构化结果。
+ */
+async function SafeExec(opt) {
+  var argv = opt.argv || [];
+  var cmd = argv.map(radarSq).join(" ");
+  var allow = opt.allowExitCodes || [0];
+  var allowStr = allow.join(",");
+  var full = cmd + "; ec=$?; echo CR_EC:$ec";
+  var r = await radarSh(full, opt.timeoutMs || 60000);
+  var out = String((r && r.output) || "");
+  var ec = 0;
+  var m = /CR_EC:(\d+)/.exec(out);
+  if (m) {
+    ec = parseInt(m[1], 10) || 0;
+    out = out.replace(/CR_EC:\d+\s*/g, "").trim();
+  }
+  return {
+    ok: allow.indexOf(ec) >= 0,
+    exitCode: ec,
+    stdout: out,
+    stderr: String((r && (r.error || r.stderr)) || "")
+  };
+}
+
+/** 带验证的文件写入（proot 侧）：exitCode + [ -s file ] 双重确认。 */
+var radarB64 = (function () {
+  var T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  return function (str) {
+    var utf8 = unescape(encodeURIComponent(String(str)));
+    var out = "";
+    for (var i = 0; i < utf8.length; i += 3) {
+      var b1 = utf8.charCodeAt(i) & 0xff;
+      var b2 = i + 1 < utf8.length ? utf8.charCodeAt(i + 1) & 0xff : 0;
+      var b3 = i + 2 < utf8.length ? utf8.charCodeAt(i + 2) & 0xff : 0;
+      out += T.charAt(b1 >> 2) + T.charAt(((b1 & 3) << 4) | (b2 >> 4));
+      out += (i + 1 < utf8.length) ? T.charAt(((b2 & 15) << 2) | (b3 >> 6)) : "=";
+      out += (i + 2 < utf8.length) ? T.charAt(b3 & 63) : "=";
+    }
+    return out;
+  };
+})();
+
+async function radarWriteFile(path, content, dir) {
+  // base64 落地：绕开 heredoc 的转义/分隔符冲突
+  var body = String(content);
+  // 宿主 JS 引擎没有 btoa：手写 base64（UTF-8 安全）
+  var b64 = radarB64(body);
+  var head = dir ? ("mkdir -p " + radarSq(dir) + " && ") : "";
+  var r = await radarSh(head + "printf %s " + radarSq(b64) + " | base64 -d > " + radarSq(path), 30000);
+  if (r && r.exitCode && r.exitCode !== 0) throw new Error("write failed: " + r.exitCode + " " + String(r.output || "").slice(0, 120));
+  var chk = await radarSh("[ -s " + radarSq(path) + " ] && echo 1 || echo 0", 5000);
+  if (String((chk && chk.output) || "").indexOf("1") < 0) throw new Error("write verify failed: " + path);
+  return true;
+}
+
+
+/** 简单字符串 hash（djb2）：用于 chatId/scope 落盘脱敏。 */
+function radarHash(str) {
+  var h = 5381;
+  var s = String(str || "");
+  for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(36);
+}
+
+// ==== 状态层：scope = packageId + chatId + projectRoot ====
+var R_STATE_DIR = null;       // ToolPkg.getLocalDataDir()/state
+var R_STATE_LOADED = false;
+var R_SCOPES = {};            // scopeKey -> {recent:[], verdicts:{}, lastEnq:{}, dir:...}
+var R_SETTINGS = { autoScore: false };
+var R_MAX_SCOPES = 64;
+
+function radarStateDir() {
+  if (R_STATE_DIR) return R_STATE_DIR;
+  try {
+    if (typeof ToolPkg !== "undefined" && ToolPkg && typeof ToolPkg.getLocalDataDir === "function") {
+      R_STATE_DIR = String(ToolPkg.getLocalDataDir()).replace(/\/+$/, "") + "/state";
+    }
+  } catch (e) {}
+  if (!R_STATE_DIR) R_STATE_DIR = "/tmp/.code_radar_state";  // 兜底：包数据目录不可用时
+  return R_STATE_DIR;
+}
+
+async function radarLoadState() {
+  if (R_STATE_LOADED) return;
+  R_STATE_LOADED = true;
+  try {
+    var d = radarStateDir();
+    var sr = await Tools.Files.read(d + "/settings.json");
+    var st = JSON.parse((sr && (sr.content || sr.text)) || "{}");
+    if (st && st.autoScore === true) R_SETTINGS.autoScore = true;
+  } catch (e) {}
+  try {
+    var cr = await Tools.Files.read(radarStateDir() + "/chats.json");
+    var o = JSON.parse((cr && (cr.content || cr.text)) || "{}");
+    if (o && typeof o === "object") {
+      for (var k in o) { if (o[k] && o[k].dir) R_SCOPES[k] = { dir: o[k].dir, at: o[k].at || 0 }; }
+    }
+  } catch (e2) {}
+}
+
+async function radarSaveState() {
+  try {
+    var d = radarStateDir();
+    // 持久化：目录锁定 + 设置；recent/verdicts 是内存态不落盘
+    var persist = {};
+    var keys = Object.keys(R_SCOPES);
+    if (keys.length > R_MAX_SCOPES) {
+      keys.sort(function (a, b) { return (R_SCOPES[a].at || 0) - (R_SCOPES[b].at || 0); });
+      for (var i = 0; i < keys.length - R_MAX_SCOPES; i++) delete R_SCOPES[keys[i]];
+    }
+    for (var j = 0; j < keys.length; j++) {
+      if (R_SCOPES[keys[j]].dir) persist[keys[j]] = { dir: R_SCOPES[keys[j]].dir, at: R_SCOPES[keys[j]].at || 0 };
+    }
+    await Tools.Files.write(d + "/chats.json", JSON.stringify(persist), false);
+  } catch (e) {}
+}
+
+function radarScope(cid, projectRoot) {
+  var key = radarHash(cid) + ":" + radarHash(projectRoot || "");
+  if (!R_SCOPES[key]) R_SCOPES[key] = { recent: [], verdicts: {}, lastEnq: {}, dir: projectRoot || "", at: Date.now() };
+  R_SCOPES[key].at = Date.now();
+  return R_SCOPES[key];
+}
+
+// ==== ProjectLocator：显式目录 > 已锁目录 > 标志物探测（≥2），失败不猜 ====
+var R_ROOT_MARKS = [".git", "README.md", "CHANGELOG.md", "manifest.json", "package.json", "pyproject.toml", "Cargo.toml", "operit-pkg", "docs"];
+
+async function radarDetectRoot(filePath) {
+  try {
+    var p = String(filePath || "");
+    var i = p.lastIndexOf("/");
+    if (i <= 0) return null;
+    var d = p.slice(0, i);
+    for (var k = 0; k < 6; k++) {
+      var names = R_ROOT_MARKS.join(" ");
+      var probe = "d=" + radarSq(d) + "; n=0; for f in " + names + "; do [ -e '$d/'$f ] && n=$((n+1)); done; echo $n";
+      var r = await radarSh(probe, 5000);
+      var n = parseInt(String((r && r.output) || "0").trim(), 10) || 0;
+      if (n >= 2) return d;
+      var j = d.lastIndexOf("/");
+      if (j <= 0) break;
+      d = d.slice(0, j);
+    }
+    return null;
+  } catch (e) { return null; }
+}
+
+/**
+ * 定位项目根：
+ *   explicitDir 存在 → {root, confidence:"explicit"}
+ *   该 chat 已锁目录 → {root, confidence:"locked"}
+ *   从文件探测     → {root, confidence:"detected"} 或 null（UNAVAILABLE，不猜）
+ */
+async function radarLocateProject(cid, explicitDir, hintFile) {
+  await radarLoadState();
+  var chatKey = radarHash(cid);
+  if (explicitDir) return { root: String(explicitDir).replace(/\/+$/, ""), confidence: "explicit" };
+  for (var k in R_SCOPES) {
+    if (k.indexOf(chatKey + ":") === 0 && R_SCOPES[k].dir) {
+      return { root: R_SCOPES[k].dir, confidence: "locked" };
+    }
+  }
+  if (hintFile) {
+    var root = await radarDetectRoot(hintFile);
+    if (root) return { root: root, confidence: "detected" };
+  }
+  return null;
+}
+
+// ==== verdict 解析（容忍 exit 1/2 的 CI 约定）====
+function radarParseVerdict(raw) {
+  function t(s) { try { var r = JSON.parse(s); if (r && r.status) return r; } catch (e) {} return null; }
+  var hit = t(String(raw || ""));
+  if (hit) return hit;
+  var lines = String(raw || "").split("\\n");
+  for (var i = lines.length - 1; i >= 0; i--) {
+    var s2 = lines[i].trim();
+    if (s2.charAt(0) !== "{") continue;
+    hit = t(s2);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+
+var RADAR_DIR = "/tmp/.code_radar_pkg";
+var COLLECT_PY = "", RADAR_PY = "", RADAR = "";
+var LOAD_PROMISE = null;
+
+function sh(cmd, timeoutMs) {
+  return Tools.System.terminal.hiddenExec(cmd, { timeoutMs: timeoutMs || 60000 });
+}
+
+async function writeProotFile(path, content) {
+  return radarWriteFile(path, content, RADAR_DIR);
+}
+
+async function ensureScripts() {
+  if (RADAR_PY && COLLECT_PY) {
+    var chk = await SafeExec({ argv: ["test", "-s", RADAR_PY], timeoutMs: 5000, allowExitCodes: [0, 1] });
+    var chk2 = await SafeExec({ argv: ["test", "-s", COLLECT_PY], timeoutMs: 5000, allowExitCodes: [0, 1] });
+    if (chk.ok && chk2.ok) return true;
+    RADAR = ""; COLLECT_PY = ""; RADAR_PY = "";   // 文件丢了：重新解出
+  }
   if (LOAD_PROMISE) return LOAD_PROMISE;
   LOAD_PROMISE = (async function () {
     try {
       if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") return false;
       if (typeof Tools === "undefined" || !Tools.Files || typeof Tools.Files.read !== "function") return false;
-
-      var vCollect = await ToolPkg.readResource("collect_py", "collect.py");
-      var vRadar = await ToolPkg.readResource("code_radar_py", "code_radar.py");
-      if (!vCollect || !vRadar) return false;
-
-      var cr = await Tools.Files.read(vCollect);
-      var rr = await Tools.Files.read(vRadar);
-      var collectSrc = (cr && (cr.content || cr.text)) || "";
-      var radarSrc = (rr && (rr.content || rr.text)) || "";
-      if (!collectSrc || !radarSrc) return false;
-
-      COLLECT_PY = RADAR_DIR + "/collect.py";
-      RADAR_PY = RADAR_DIR + "/code_radar.py";
-      RADAR = RADAR_DIR;
-      await writeProotFile(COLLECT_PY, collectSrc);
-      await writeProotFile(RADAR_PY, radarSrc);
+      var vC = await ToolPkg.readResource("collect_py", "collect.py");
+      var vR = await ToolPkg.readResource("code_radar_py", "code_radar.py");
+      if (!vC || !vR) return false;
+      var cr = await Tools.Files.read(vC), rr = await Tools.Files.read(vR);
+      var s1 = (cr && (cr.content || cr.text)) || "", s2 = (rr && (rr.content || rr.text)) || "";
+      if (!s1 || !s2) return false;
+      COLLECT_PY = RADAR_DIR + "/collect.py"; RADAR_PY = RADAR_DIR + "/code_radar.py"; RADAR = RADAR_DIR;
+      await writeProotFile(COLLECT_PY, s1);
+      await writeProotFile(RADAR_PY, s2);
       return true;
-    } catch (e) {
-      RADAR = ""; COLLECT_PY = ""; RADAR_PY = "";
-      return false;
-    } finally {
-      LOAD_PROMISE = null;
-    }
+    } catch (e) { RADAR = ""; COLLECT_PY = ""; RADAR_PY = ""; return false; }
+    finally { LOAD_PROMISE = null; }
   })();
   return LOAD_PROMISE;
 }
 
-/**
- * 解析 target：
- * 1) proot 侧直接存在 → 用绝对路径；
- * 2) 相对路径 → 按 hiddenExec 真实 cwd realpath；
- * 3) VFS 路径（write_file 写入的 /operitapp/outputs/...，proot 看不到）→
- *    从 VFS 读出内容，落到 RADAR_DIR 的临时副本（保留扩展名供语言路由）。
- * 返回 { path, temp }，temp=true 时调用方用完需删。
- */
 async function resolveTarget(t) {
-  var r = await sh("test -e " + q(t) + " && echo 1 || echo 0", 5000);
-  if (r && String(r.output || "").indexOf("1") >= 0) {
+  var r = await SafeExec({ argv: ["test", "-e", t], timeoutMs: 5000, allowExitCodes: [0, 1] });
+  if (r.ok) {
     if (t.charAt(0) === "/") return { path: t, temp: false };
-    var r2 = await sh("realpath " + q(t) + " 2>/dev/null || true", 5000);
-    var abs = String((r2 && r2.output) || "").trim().split("\n").pop().trim();
+    var r2 = await SafeExec({ argv: ["realpath", t], timeoutMs: 5000, allowExitCodes: [0, 1] });
+    var abs = String(r2.stdout || "").trim().split("\n").pop().trim();
     return (abs.charAt(0) === "/") ? { path: abs, temp: false } : null;
   }
   try {
@@ -120,8 +291,7 @@ async function resolveTarget(t) {
       if (typeof src === "string" && src.length > 0) {
         var base = String(t).split("/").pop() || "target.txt";
         var safe = base.replace(/[^A-Za-z0-9._-]/g, "_");
-        var tempPath = RADAR_DIR + "/vfs_" + Date.now() + "_" +
-                       Math.floor(Math.random() * 1000000000) + "_" + safe;
+        var tempPath = RADAR_DIR + "/vfs_" + Date.now() + "_" + Math.floor(Math.random() * 1000000000) + "_" + safe;
         await writeProotFile(tempPath, src);
         return { path: tempPath, temp: true };
       }
@@ -131,109 +301,52 @@ async function resolveTarget(t) {
 }
 
 function wrap(p) {
-  return Promise.resolve(p).then(function (r) {
-    complete(r);
-  }).catch(function (e) {
-    complete({ success: false, message: String((e && e.message) || e) });
-  });
+  return Promise.resolve(p).then(function (r) { complete(r); })
+    .catch(function (e) { complete({ success: false, message: String((e && e.message) || e) }); });
 }
-
-function sh(cmd, timeoutMs) {
-  return Tools.System.terminal.hiddenExec(cmd, { timeoutMs: timeoutMs || 60000 });
-}
-
-var parseVerdict = (function () {
-  function tryJSON(raw) {
-    try {
-      var r = JSON.parse(raw);
-      if (r && r.status) return r;
-    } catch (e) {}
-    return null;
-  }
-  return function (raw) {
-    var hit = tryJSON(raw);
-    if (hit) return hit;
-    var lines = String(raw || "").split("\n");
-    for (var i = lines.length - 1; i >= 0; i--) {
-      var s = lines[i].trim();
-      if (s.charAt(0) !== "{") continue;
-      hit = tryJSON(s);
-      if (hit) return hit;
-    }
-    return null;
-  };
-})();
 
 async function runScore(target, args) {
   var t = String(target || "").trim();
   if (!t) return { success: false, message: "target 为空：请传入文件或目录路径" };
-
   var resolved = await resolveTarget(t);
-  if (!resolved) {
-    return {
-      success: false,
-      message: "目标不存在：" + t + "。相对路径按当前工作目录解析；请确认路径或使用绝对路径。",
-      target: t
-    };
-  }
+  if (!resolved) return { success: false, message: "目标不存在：" + t + "。相对路径按当前工作目录解析；请确认路径或使用绝对路径。", target: t };
   var abs = resolved.path;
-
   var ready = await ensureScripts();
   if (!ready) {
-    if (resolved.temp) { try { await sh("rm -f " + q(abs), 5000); } catch (e) {} }
+    if (resolved.temp) { try { await sh("rm -f " + radarSq(abs), 5000); } catch (e) {} }
     return { success: false, message: "脚本资源没有加载成功" };
   }
-
   var out = "/tmp/cr_score_" + Date.now() + ".json";
   var before = String((args && args.proveBefore) || "").trim();
-  var proveArg = "";
+  var proveArg = [];
   if (before) {
     var b = await resolveTarget(before);
     if (!b) {
-      if (resolved.temp) { try { await sh("rm -f " + q(abs), 5000); } catch (e) {} }
+      if (resolved.temp) { try { await sh("rm -f " + radarSq(abs), 5000); } catch (e) {} }
       return { success: false, message: "proveBefore 快照不存在：" + before };
     }
-    proveArg = " --prove-before " + q(b.path);
+    proveArg = ["--prove-before", b.path];
   }
-  // 不 cd 到脚本目录，保证相对路径已按 hiddenExec 真实 cwd 解析
-  var cmd = "python3 " + q(COLLECT_PY) + " " + q(abs) + proveArg +
-            " --out " + q(out) + " >/dev/null 2>&1 && python3 " + q(RADAR_PY) +
-            " --input " + q(out) + " --lang " + q(abs);
-
-  var r = await sh(cmd, 90000);
-  var raw = String((r && r.output) || "");
-  var verdict = parseVerdict(raw);
-
-  try { await sh("rm -f " + q(out), 5000); } catch (e) {}
-  if (resolved.temp) { try { await sh("rm -f " + q(abs), 5000); } catch (e) {} }
-
-  if (!verdict) {
-    return {
-      success: false,
-      message: "评分没有产出 verdict（exit=" + (r && r.exitCode) + "）",
-      output: raw.slice(0, 800)
-    };
+  var r1 = await SafeExec({ argv: ["python3", COLLECT_PY, abs].concat(proveArg).concat(["--out", out]),
+                            timeoutMs: 90000, allowExitCodes: [0, 2] });
+  var verdict = null;
+  if (r1.ok || r1.exitCode === 2) {
+    var r2 = await SafeExec({ argv: ["python3", RADAR_PY, "--input", out, "--lang", abs],
+                              timeoutMs: 90000, allowExitCodes: [0, 1, 2] });
+    verdict = radarParseVerdict(r2.stdout);
+  } else {
+    verdict = radarParseVerdict(r1.stdout);
   }
-
-  var dims = {};
-  var d = verdict.dimensions || {};
-  for (var k in d) {
-    dims[k] = { available: d[k].available, health: d[k].health, raw: d[k].raw, verdict: d[k].verdict };
-  }
-
+  try { await sh("rm -f " + radarSq(out), 5000); } catch (e) {}
+  if (resolved.temp) { try { await sh("rm -f " + radarSq(abs), 5000); } catch (e) {} }
+  if (!verdict) return { success: false, message: "评分没有产出 verdict", output: String(r1.stdout || "").slice(0, 400) };
+  var dims = {}, d = verdict.dimensions || {};
+  for (var k in d) dims[k] = { available: d[k].available, health: d[k].health, raw: d[k].raw, verdict: d[k].verdict };
   return {
-    success: true,
-    target: t,
-    status: verdict.status,
-    score: verdict.score,
-    base_score: verdict.base_score,
-    language_family: verdict.language_family,
-    coverage: verdict.coverage,
-    gates: verdict.gates || [],
-    dimensions: dims,
-    extra_dimensions: verdict.extra_dimensions || {},
-    scoring: verdict.scoring || {},
-    missing_dependencies: verdict.missing_dependencies || [],
+    success: true, target: t, status: verdict.status, score: verdict.score,
+    base_score: verdict.base_score, language_family: verdict.language_family, coverage: verdict.coverage,
+    gates: verdict.gates || [], dimensions: dims, extra_dimensions: verdict.extra_dimensions || {},
+    scoring: verdict.scoring || {}, missing_dependencies: verdict.missing_dependencies || [],
     install_hint: verdict.install_hint || "",
     note: verdict.status === "BLOCKED"
       ? "硬门禁命中或缺少评分依赖，score 为 null；先修门禁或补齐依赖再论分。"
@@ -241,8 +354,5 @@ async function runScore(target, args) {
   };
 }
 
-function code_radar_score(args) {
-  return wrap(runScore(args && args.target, args));
-}
-
+function code_radar_score(args) { return wrap(runScore(args && args.target, args)); }
 exports.code_radar_score = code_radar_score;
