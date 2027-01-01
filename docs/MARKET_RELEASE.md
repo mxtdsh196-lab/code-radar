@@ -1,1 +1,193 @@
-IyDluILlnLrlj5HluIPor7TmmI7vvIhjb2RlLXJhZGFy77yJCgo+IOWPkeW4gyBPcGVyaXQg5biC5Zy65pe255u05o6l5aSN5Yi244CC5a2X5q615a+55bqU5biC5Zy65p2h55uu77yaYHRpdGxlIC8gZGVzY3JpcHRpb24gLyBhdXRob3IgLyBjYXRlZ29yeUlkIC8g6LWE5rqQ5YyFYAoKLS0tCgojIyB0aXRsZQoKYGBgCkFJIOS7o+eggeivhOWIhumbt+i+vgpgYGAKCiMjIGNhdGVnb3J5SWQKCmBgYApkZXZfY29kZQpgYGAKCiMjIGF1dGhvcgoKYGBgCm14dGRzaDE5Ni1sYWIKYGBgCgotLS0KCiMjIGRlc2NyaXB0aW9u77yI5biC5Zy655+t5o+P6L+w77yM55u05o6l57KY6LS077yJCgpgYGAK5YaZ5a6M5Luj56CB6Ieq5Yqo5omT5YiG77yaMTMg5Liq6YeH6ZuG5Zmo77yIQUlMSU5URVIgLyBGaXhNeVNsb3AgLyBzbG9wLWRldGVjdG9yIC8gY29kZWxlbnMgLyBqc2NwZCAvIHNhZmUtYW55dGhpbmcgLyBkZXRla3Qg562J77yJ5b2S5LiA5YyW5Yqg5p2D77yM56Gs6Zeo56aB5LiA56Wo5ZCm5Yaz44CC5pS55paH5Lu25ZCO5LiL5LiA6L2u6Ieq5Yqo5o+Q56S677yM5Lmf5Y+v5b2T5bel5YW35Li75Yqo6LCD44CC57uZ5Ye6IFBBU1MvV0FSTi9GQUlML0JMT0NLRUQgKyAwLTEwMCDlgaXlurfliIYgKyDpgJDnu7TluqbmmI7nu4bvvIzluKYgU0FSSUYg5LiOIENJIOmAgOWHuueggeOAggpgYGAKCi0tLQoKIyMgZGV0YWls77yI5biC5Zy66ZW/5o+P6L+w77yM55u05o6l57KY6LS077yJCgpgYGBtYXJrZG93bgojIOS7o+eggeWGmeWujO+8jOWFiOmXruS4gOWPpeOAjOWkmuWwkeWIhuOAjQoKQUkg5YaZ5a6M5Luj56CB77yM5L2g5Y+q6IO96Z2g6IKJ55y855yL44CC6L+Z5Liq5YyF5oqK5a6D5Y+Y5oiQ5LiA5p2h56Gu5a6a5oCn55qE5rWB5rC057q/77yaCjEzIOS4quW3peWFt+WQhOiHqui3keWHuue7k+aehOWMlue7k+aenO+8jOW9kuS4gOWMluaIkOOAjOi2iumrmOi2iuWBpeW6t+OAje+8jOWKoOadg+aIkOS4gOS4qiAwLTEwMCDnmoTliIbvvIzlho3mi7/noazpl6jnpoHkuIDnpajlkKblhrPjgIIKCi0tLQoKIyMg6IO95YGa5LuA5LmICgotICoq5pS55a6M5Luj56CB6Ieq5Yqo5o+Q56S6KirigJTigJTkuI3mi6bmiKrlt6XlhbfjgIHkuI3pmLvloZ7lm57lpI3vvIzlj6rlnKjkuIvkuIDova7mtojmga/liY3pmYTkuIogYDxjb2RlX3JhZGFyX2hpbnQ+YO+8jOWRiuivieS9oOWImuaUueS6huWTquS4quaWh+S7tuOAgeaAjuS5iOi3keWIhgotICoqYGNvZGVfcmFkYXJfc2NvcmVgIOW3peWFtyoq4oCU4oCUQUkg5Y+v6Ieq5bex6LCD77yM5LygIGB0YXJnZXRgIOi/lOWbniB2ZXJkaWN0Ci0gKirnoazpl6jnpoHkuI3lj6/nqIDph4oqKuKAlOKAlOWvhumSpeOAgeS4pemHjea8j+a0nuOAgVJpZ291ciBGQUlM44CB5a6J5YWo6auY5Y2x44CBS290bGluIGVycm9y44CBCiAgYHByb3ZlYCBIT0xE77yM5Lu75LiA5ZG95Lit5bCxIGBCTE9DS0VEYO+8jGBzY29yZT1udWxsYAotICoq5LiN5Lya6Z2Z6buY5Y+YIDAqKuKAlOKAlOafkOe7tOW6piB1bmF2YWlsYWJsZSDml7bmnYPph43ph43mlrDlvZLkuIDljJbvvIxgY292ZXJhZ2VgIOaKpeWRiuWunumZheimhuebluS6huWkmuWwkeadg+mHjQotICoqQ0kg5YWl5Y+jKirigJTigJRgLS1mYWlsLXVuZGVyIE5gICsgYC0tc2FyaWYgb3V0LnNhcmlmYCArIGAtLXF1aWV0YO+8jGV4aXQgMC8xLzIKCi0tLQoKIyMg6K+E5YiG5Y+j5b6ECgp8IOW3peWFtyB8IOWOn+Wni+WIhiB8IOaWueWQkSB8IOWkhOeQhiB8CnwtLS18LS0tfC0tLXwtLS18CnwgQUlMSU5URVIgfCAwLTEwMCBxdWFsaXR5IHwg6LaK6auY6LaK5aW9IHwg55u05o6l55SoIHwKfCBGaXhNeVNsb3AgfCAwLTEwMCBzbG9wIHwg6LaK6auY6LaK57OfIHwgYDEwMCAtIHNgIHwKfCBhaV9zbG9wX2RldGVjdG9yIHwgMC0xMDAgZGVmaWNpdCB8IOi2iumrmOi2iueznyB8IGAxMDAgLSBzYCB8CnwgUmV2SGl2ZSB8IDAtMTAwIHJpc2sgfCDotorpq5jotorljbHpmakgfCBgMTAwIC0gc2DvvIjml6Aga2V5IOS4jeWPguS4ju+8iSB8CnwgUmlnb3VyIHwgUEFTUy9GQUlML0VSUk9SIHwg6Zeo56aBIHwg5LiN5Y+C5LiO5Yqg5p2DIHwKfCBjb2RlbGVucyB8IDAtMTAwIGhlYWx0aCB8IOi2iumrmOi2iuWlvSB8IOWPguiAg+e7tOW6piB8CnwganNjcGQgfCDph43lpI3ooYwgJSB8IOi2iumrmOi2iueznyB8IGAxMDAgLSBwYCB8CgoqKuWKoOadgyoq77yI5a6e5rWL5qCh5YeG77yM5LiN5piv5ouN6ISR6KKL77yJ77yaCgotIOm7mOiupO+8mmBhaV9zbG9wX2RldGVjdG9yIDAuNjAgLyBBSUxJTlRFUiAwLjI1IC8gRml4TXlTbG9wIDAuMTVgCi0g5qCH6K6w6K+t6KiA77yIaHRtbC9jc3MvdnVlL3N2ZWx0ZeKApu+8ie+8mmBGaXhNeVNsb3AgMS4wMGAKCuagoeWHhuivreaWme+8mjI0IOS4quaWh+S7tiA0IOaho+akjeWFpee8uumZt++8jFNwZWFybWFuIM+B77yaYWlfc2xvcF9kZXRlY3RvciDiiJIxLjAw44CBYWlsaW50ZXIg4oiSMC45NeOAgQpmaXhteXNsb3Ag4oiSMC45NeOAgWNvZGVsZW5zIOKIkjAuOTXjgIFqc2NwZCDiiJIwLjgw44CCCioq5pen5p2D6YeNIDAuNDAvMC4zNS8wLjI1IOWvuSB0aWVyMCDkuI4gdGllcjEg6YO95omTIDEwMC4w77yI5a6M5YWo5peg5Yy65YiG5bqm77yJKirvvIzmlrDooajnu5nlh7ogMTAwIC8gODguMiAvIDczLjcgLyBCTE9DS0VE44CCCgotLS0KCiMjIOehrOmXqOemgQoKLSBgcmlnb3VyIHZlcmRpY3QgPSBGQUlML0VSUk9SYAotIGBhaWxpbnRlciBzZWNyZXRzX2ZvdW5kID4gMGAg5oiWIGBjcml0aWNhbF92dWxucyA+IDBgCi0gYHNhZmUtYW55dGhpbmdgIGhpZ2gvY3JpdGljYWwgPiAwCi0gYGRldGVrdGAgd2FybmluZyDiiaUgNSDmiJYgZXJyb3IgPiAwCi0gYHByb3ZlIGFjY2VwdGFuY2UgPSBIT0xEYO+8iOitpuWRiuiiq+aUueWQjS/pmpDol4/vvIzkuI3mmK/nnJ/kv67vvIkKCi0tLQoKIyMgMTMg5Liq6YeH6ZuG5ZmoCgpBSUxJTlRFUuOAgUZpeE15U2xvcOOAgVJldkhpdmXjgIFSaWdvdXLjgIFPcGVuQ29kZVJldmlld+OAgQpzbG9wLWRldGVjdG9y77yIQUkgc2xvcCArIHByb3Zl77yJ44CBY29kZWxlbnPvvIg2NSsg6K+t6KiA5YGl5bq35YiG77yJ44CBCmpzY3Bk77yIMjIwKyDor63oqIDph43lpI3njofvvInjgIFzYWZlLWFueXRoaW5n77yI5a6J5YWoK2FnZW50IOmFjee9ru+8ieOAgQpLYXJwZVNsb3DvvIhUUy9KUyBzbG9wIGluZGV477yJ44CBY29kZW1ldHJpY3PvvIjmr4/lh73mlbDorqTnn6XlpI3mnYLluqbvvInjgIEKZGV0ZWt077yIS290bGlu77yJ44CBcHJvdmXvvIjkv67lpI3nnJ/lrp7mgKfvvInjgIIKCue8uuWkseeahOmHh+mbhuWZqOaghyBgYXZhaWxhYmxlOiBmYWxzZWDvvIzkuI3kvJrmiZPmlq3lhbbku5blt6XlhbfjgIIKCi0tLQoKIyMg5aSa6K+t6KiACgpQeXRob24gLyBKYXZhIC8gS290bGluIC8gQy1DKysgLyBHbyAvIFJ1c3QgLyBKUy1UUyAvIEhUTUwtQ1NT44CCCgotLS0KCiMjIOS4pOS4quecn+Wdke+8iOW3suS/ru+8iQoKLSAqKkFJTElOVEVSIOWvuSBIVE1ML0NTUyDmmK/nqbrliIYqKu+8iGBJc0NvZGVMYW5ndWFnZT1mYWxzZWAg5pe257uZIDEwMCDliIbvvInigJTigJTlv4XpobvmoIcgTi9B77yM5ZCm5YiZ55uW5o6J55yf5a6e5L+h5Y+3Ci0gKipjb2RlbGVucyDlr7kgSFRNTCDov5Tlm54gYHNjb3JlPTBgIOS9hiBgYXNzZXNzbWVudD1pbnN1ZmZpY2llbnQtZGF0YWAqKuKAlOKAlOW/hemhu+WIpCBgc2NvcmVkYO+8jOWQpuWImeWQg+S4gOS4quWBhyAwCgotLS0KCiMjIOW/q+mAn+W8gOWniwoKYGBgCueUqCBjb2RlX3JhZGFyX3Njb3JlIOe7mSBzcmMvYXBwLnB5IOaJk+S4quWIhgpgYGAKCuaIluiAheaUueWujOaWh+S7tuebtOaOpemXru+8mgoKYGBgCui/meS4quaUueWKqOaAjuS5iOagt++8nwpgYGAKCu+8iOiHquWKqOaPkOekuuS8muaKiui3r+W+hOWSjOiwg+eUqOaWueW8j+WRiuivieS9oO+8iQoKLS0tCgojIyDlt7Lnn6XpmZDliLYKCi0g5p2D6YeN5qCh5YeG6K+t5paZ5piv5Lq66YCg55qE77yIbj0yNO+8jOWFqCBQeXRob27vvInvvIznu5Porrrlj6ropobnm5bnvLrpmbflr4bluqbvvIzkuI3ku6Pooajkurrnsbvor4TlrqHmhI/op4EKLSBSZXZIaXZlIOayoSBMTE1fQVBJX0tFWSDml7bmsLjov5wgdW5hdmFpbGFibGUKLSBgcHJvdmVgIOmcgOimgeWFiOaJi+WKqCBgc2xvcC1kZXRlY3RvciBzbmFwc2hvdGAg5a2Y5b+r54WnCgotLS0KCuS7o+eggeW8gOa6kO+8mmh0dHBzOi8vZ2l0aHViLmNvbS9teHRkc2gxOTYtbGFiL2NvZGUtcmFkYXIKQnVnIOWSjOmcgOaxguasoui/juaPkCBpc3N1ZeOAggpgYGAKCi0tLQoKIyMg6LWE5rqQ5paH5Lu2CgpgYGAKb3Blcml0LXBrZy9hcnRpZmFjdHMvY29kZV9yYWRhci50b29scGtnCuWkp+Wwj++8mjE5NzY3IOWtl+iKggpzaGEyNTbvvJo2MTI4NjBiMDNjYjJiM2I1YWJhMWU5YWY0ODU5MGUwN2MzMTFjYWVkOGRhYTdmNjg5ZjdmYjE2ZGRhNTQ4MTBiClJlbGVhc2XvvJp2MS45LjAg4oCUIGh0dHBzOi8vZ2l0aHViLmNvbS9teHRkc2gxOTYtbGFiL2NvZGUtcmFkYXIvcmVsZWFzZXMvdGFnL3YxLjkuMApgYGAKCj4g5rOo5oSP77yaYHR5cGVgIOW/hemhu+aYryBgcGFja2FnZWAg6ICM6Z2eIGB0b29scGtnYO+8m2Bmb3JtYXRWZXJgIOaJjeaYryBgdG9vbHBrZ192MmDjgIIKCiMjIOaPkOS6pOWPguaVsAoKYGBgYmFzaApvcGVyaXQyIG1hcmtldCBwdWJsaXNoIGFydGlmYWN0IHBhY2thZ2UgXAogICJBSSDku6PnoIHor4TliIbpm7fovr4iIFwKICBAbWFya2V0LWRlc2NyaXB0aW9uLnR4dCBcCiAgQG1hcmtldC1kZXRhaWwudHh0IFwKICBkZXZfY29kZSBcCiAgdHJ1ZSBcCiAgMS45LjAgXAogIHRvb2xwa2dfdjIgXAogIEBtYXJrZXQtY2hhbmdlbG9nLnR4dCBcCiAgY29kZS1yYWRhciBcCiAgY29tLm9wZXJpdC5jb2RlX3JhZGFyIFwKICBnaXRodWJfcmVsZWFzZV9hc3NldCBcCiAgaHR0cHM6Ly9naXRodWIuY29tL214dGRzaDE5Ni1sYWIvY29kZS1yYWRhci9yZWxlYXNlcy9kb3dubG9hZC92MS45LjAvY29kZV9yYWRhci50b29scGtnIFwKICBteHRkc2gxOTYtbGFiIFwKICBjb2RlLXJhZGFyIFwKICB2MS45LjAgXAogIGNvZGVfcmFkYXIudG9vbHBrZyBcCiAgNjEyODYwYjAzY2IyYjNiNWFiYTFlOWFmNDg1OTBlMDdjMzExY2FlZDhkYWE3ZjY4OWY3ZmIxNmRkYTU0ODEwYiBcCiAgMi4wLjEKYGBgCgojIyDmj5DkuqTmraXpqqTvvIjnvZHpobXnq6/vvIkKCjEuIOaJk+W8gCBPcGVyaXQg5biC5Zy65Y+R5biD6aG1CjIuIOexu+Wei+mAiSAqKnBhY2thZ2XvvIhUb29sUGtn77yJKioKMy4g5aGrIHRpdGxl44CBZGVzY3JpcHRpb27vvIjkuIrpnaLpgqPmrrXvvInjgIFjYXRlZ29yeUlkIGBkZXZfY29kZWAKNC4g5LiK5LygIGBvcGVyaXQtcGtnL2FydGlmYWN0cy9jb2RlX3JhZGFyLnRvb2xwa2dgCjUuIOWFs+iBlOS7k+W6k+WhqyBgaHR0cHM6Ly9naXRodWIuY29tL214dGRzaDE5Ni1sYWIvY29kZS1yYWRhcmAKNi4g5o+Q5Lqk5a6h5qC4CgojIyDlj5HluIPnirbmgIHvvIgyMDI3LTAxLTAx77yJCgotIHYxLjguMCDmnaHnm64gYHBhY2thZ2UtY29kZS1yYWRhci1hcnRpZmFjdC0xLTgtMGDvvJrlt7LooqvluILlnLrpqbPlm57vvIjkvp3otZblvIDlj5HmnLrot6/lvoQgKyDlkb3ku6Tms6jlhaXpo47pmakgKyBoaW50IOe7meWPr+aJp+ihjOWRveS7pOaooeadvyArIOWMheS7i+e7je+8ieOAggotIHYxLjkuMCDlt7Lkv67lpI3lhajpg6ggNCDmnaHvvJvotYTmupDoh6rljIXlkKvjgIHliqjmgIHkuLTml7bnm67lvZXjgIFzaGVsbCDljZXlvJXlj7flvJXnlKjjgIFoaW50IOS4jeWGjeaLvOWRveS7pOaooeadv+OAggotIOS7k+W6k++8mmh0dHBzOi8vZ2l0aHViLmNvbS9teHRkc2gxOTYtbGFiL2NvZGUtcmFkYXIKLSBSZWxlYXNl77yaaHR0cHM6Ly9naXRodWIuY29tL214dGRzaDE5Ni1sYWIvY29kZS1yYWRhci9yZWxlYXNlcy90YWcvdjEuOS4wCg==
+# 市场发布说明（code-radar）
+
+> 发布 Operit 市场时直接复制。字段对应市场条目：`title / description / author / categoryId / 资源包`
+
+---
+
+## title
+
+```
+AI 代码评分雷达
+```
+
+## categoryId
+
+```
+dev_code
+```
+
+## author
+
+```
+mxtdsh196-lab
+```
+
+---
+
+## description（市场短描述，直接粘贴）
+
+```
+写完代码自动打分：13 个采集器（AILINTER / FixMySlop / slop-detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改文件后下一轮自动提示，也可当工具主动调。给出 PASS/WARN/FAIL/BLOCKED + 0-100 健康分 + 逐维度明细，带 SARIF 与 CI 退出码。
+```
+
+---
+
+## detail（市场长描述，直接粘贴）
+
+```markdown
+# 代码写完，先问一句「多少分」
+
+AI 写完代码，你只能靠肉眼看。这个包把它变成一条确定性的流水线：
+13 个工具各自跑出结构化结果，归一化成「越高越健康」，加权成一个 0-100 的分，再拿硬门禁一票否决。
+
+---
+
+## 能做什么
+
+- **改完代码自动提示**——不拦截工具、不阻塞回复，只在下一轮消息前附上 `<code_radar_hint>`，告诉你刚改了哪个文件、怎么跑分
+- **`code_radar_score` 工具**——AI 可自己调，传 `target` 返回 verdict
+- **硬门禁不可稀释**——密钥、严重漏洞、Rigour FAIL、安全高危、Kotlin error、
+  `prove` HOLD，任一命中就 `BLOCKED`，`score=null`
+- **不会静默变 0**——某维度 unavailable 时权重重新归一化，`coverage` 报告实际覆盖了多少权重
+- **CI 入口**——`--fail-under N` + `--sarif out.sarif` + `--quiet`，exit 0/1/2
+
+---
+
+## 评分口径
+
+| 工具 | 原始分 | 方向 | 处理 |
+|---|---|---|---|
+| AILINTER | 0-100 quality | 越高越好 | 直接用 |
+| FixMySlop | 0-100 slop | 越高越糟 | `100 - s` |
+| ai_slop_detector | 0-100 deficit | 越高越糟 | `100 - s` |
+| RevHive | 0-100 risk | 越高越危险 | `100 - s`（无 key 不参与） |
+| Rigour | PASS/FAIL/ERROR | 门禁 | 不参与加权 |
+| codelens | 0-100 health | 越高越好 | 参考维度 |
+| jscpd | 重复行 % | 越高越糟 | `100 - p` |
+
+**加权**（实测校准，不是拍脑袋）：
+
+- 默认：`ai_slop_detector 0.60 / AILINTER 0.25 / FixMySlop 0.15`
+- 标记语言（html/css/vue/svelte…）：`FixMySlop 1.00`
+
+校准语料：24 个文件 4 档植入缺陷，Spearman ρ：ai_slop_detector −1.00、ailinter −0.95、
+fixmyslop −0.95、codelens −0.95、jscpd −0.80。
+**旧权重 0.40/0.35/0.25 对 tier0 与 tier1 都打 100.0（完全无区分度）**，新表给出 100 / 88.2 / 73.7 / BLOCKED。
+
+---
+
+## 硬门禁
+
+- `rigour verdict = FAIL/ERROR`
+- `ailinter secrets_found > 0` 或 `critical_vulns > 0`
+- `safe-anything` high/critical > 0
+- `detekt` warning ≥ 5 或 error > 0
+- `prove acceptance = HOLD`（警告被改名/隐藏，不是真修）
+
+---
+
+## 13 个采集器
+
+AILINTER、FixMySlop、RevHive、Rigour、OpenCodeReview、
+slop-detector（AI slop + prove）、codelens（65+ 语言健康分）、
+jscpd（220+ 语言重复率）、safe-anything（安全+agent 配置）、
+KarpeSlop（TS/JS slop index）、codemetrics（每函数认知复杂度）、
+detekt（Kotlin）、prove（修复真实性）。
+
+缺失的采集器标 `available: false`，不会打断其他工具。
+
+---
+
+## 多语言
+
+Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS。
+
+---
+
+## 两个真坑（已修）
+
+- **AILINTER 对 HTML/CSS 是空分**（`IsCodeLanguage=false` 时给 100 分）——必须标 N/A，否则盖掉真实信号
+- **codelens 对 HTML 返回 `score=0` 但 `assessment=insufficient-data`**——必须判 `scored`，否则吃一个假 0
+
+---
+
+## 快速开始
+
+```
+用 code_radar_score 给 src/app.py 打个分
+```
+
+或者改完文件直接问：
+
+```
+这个改动怎么样？
+```
+
+（自动提示会把路径和调用方式告诉你）
+
+---
+
+## 已知限制
+
+- 权重校准语料是人造的（n=24，全 Python），结论只覆盖缺陷密度，不代表人类评审意见
+- RevHive 没 LLM_API_KEY 时永远 unavailable
+- `prove` 需要先手动 `slop-detector snapshot` 存快照
+
+---
+
+代码开源：https://github.com/mxtdsh196-lab/code-radar
+Bug 和需求欢迎提 issue。
+```
+
+---
+
+## 资源文件
+
+```
+operit-pkg/artifacts/code_radar.toolpkg
+大小：19767 字节
+sha256：612860b03cb2b3b5aba1e9af48590e07c311caed8daa7f689f7fb16dda54810b
+Release：v1.9.0 — https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.9.0
+```
+
+> 注意：`type` 必须是 `package` 而非 `toolpkg`；`formatVer` 才是 `toolpkg_v2`。
+
+## 提交参数
+
+```bash
+operit2 market publish artifact package \
+  "AI 代码评分雷达" \
+  @market-description.txt \
+  @market-detail.txt \
+  dev_code \
+  true \
+  1.9.0 \
+  toolpkg_v2 \
+  @market-changelog.txt \
+  code-radar \
+  com.operit.code_radar \
+  github_release_asset \
+  https://github.com/mxtdsh196-lab/code-radar/releases/download/v1.9.0/code_radar.toolpkg \
+  mxtdsh196-lab \
+  code-radar \
+  v1.9.0 \
+  code_radar.toolpkg \
+  612860b03cb2b3b5aba1e9af48590e07c311caed8daa7f689f7fb16dda54810b \
+  2.0.1
+```
+
+## 提交步骤（网页端）
+
+1. 打开 Operit 市场发布页
+2. 类型选 **package（ToolPkg）**
+3. 填 title、description（上面那段）、categoryId `dev_code`
+4. 上传 `operit-pkg/artifacts/code_radar.toolpkg`
+5. 关联仓库填 `https://github.com/mxtdsh196-lab/code-radar`
+6. 提交审核
+
+## 发布状态（2027-01-01）
+
+- v1.8.0 条目 `package-code-radar-artifact-1-8-0`：已被市场驳回（依赖开发机路径 + 命令注入风险 + hint 给可执行命令模板 + 包介绍）。
+- v1.9.0 已修复全部 4 条；资源自包含、动态临时目录、shell 单引号引用、hint 不再拼命令模板。
+- 仓库：https://github.com/mxtdsh196-lab/code-radar
+- Release：https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.9.0

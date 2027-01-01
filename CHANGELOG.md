@@ -1,1 +1,45 @@
-IyBDaGFuZ2Vsb2cKCiMjIDEuOS4wIOKAlCAyMDI3LTAxLTAxCgotICoq6Ieq5YyF5ZCr6LWE5rqQKirvvJpgY29sbGVjdC5weWAgLyBgY29kZV9yYWRhci5weWAg6YCa6L+HIGBtYW5pZmVzdC5yZXNvdXJjZXNgIOWGheW1jOi/myBUb29sUGtn77ybYGNvZGVfcmFkYXJfc2NvcmVgIOi/kOihjOaXtueUqCBgVG9vbFBrZy5yZWFkUmVzb3VyY2VgIOino+WHuuWGheWuue+8jOWGmeWIsCBwcm9vdCDlj6/op4HnmoQgYC90bXAvLmNvZGVfcmFkYXJfcGtnYCDmiafooYzvvIzlvbvlupXljrvmjonlvIDlj5HmnLrpobnnm67ot6/lvoTkuI7noaznvJbnoIEgaWRlbnRpdHkg6Lev5b6E44CC5a6e5rWL5Zyo5rKh5pyJ5Lu75L2V5pys5Zyw6aG555uu55uu5b2V55qE5YmN5o+Q5LiLIGBnb29kLnB5YCBQQVNTIDkyLjIz44CCCi0gKirlkb3ku6Tms6jlhaXpmLLmiqQqKu+8mmB0YXJnZXRgIC8gYHByb3ZlQmVmb3JlYCAvIOi+k+WHuui3r+W+hCAvIGhlcmVkb2Mg5YiG6ZqU56ym5YWo6YOo5Y2V5byV5Y+35a6J5YWo5byV55So77yIYHEoKWAgLyBgc3EoKWDvvInvvJtoaW50IOWPque7mSBKU09OIOi3r+W+hOS4jeaLvOWPr+aJp+ihjOWRveS7pOaooeadv+OAguWunua1iyBgYSQod2hvYW1pKS5weWDjgIFgYlxgaWRcYC5weWDjgIFgYydxdW90ZS5weWAg5Z2H5oyJ5pmu6YCa6Lev5b6E5aSE55CG44CCCi0gKirlm57lvZIqKu+8mmBsZWFrLnB5YCDku40gQkxPQ0tFRO+8iHJpZ291ciBGQUlMIC8gc2VjcmV0c19mb3VuZCAvIHNhZmUtYW55dGhpbmcgaGlnaCtjcml0aWNhbO+8ieOAggoKIyMgMS44LjAg4oCUIDIwMjYtMTItMzEKCi0gKirmnYPph43moKHlh4YqKu+8mjI0IOaWh+S7tiA0IOaho+akjeWFpee8uumZt+ivreaWme+8jFNwZWFybWFuIM+B77yaYWlfc2xvcF9kZXRlY3RvciDiiJIxLjAw44CBYWlsaW50ZXIg4oiSMC45NeOAgWZpeG15c2xvcCDiiJIwLjk144CBY29kZWxlbnMg4oiSMC45NeOAgWpzY3BkIOKIkjAuODDjgILml6fooaggMC40MC8wLjM1LzAuMjUg5a+5IHRpZXIwL3RpZXIxIOmDveaJkyAxMDAuMO+8iOaXoOWMuuWIhuW6pu+8ie+8m+aWsOihqCBgYWlfc2xvcF9kZXRlY3RvciAwLjYwIC8gYWlsaW50ZXIgMC4yNSAvIGZpeG15c2xvcCAwLjE1YCDlvpcgMTAwLzg4LjIvNzMuNy9CTE9DS0VEIOWNleiwg+OAgm1hcmt1cCDmlLkgYGZpeG15c2xvcCAxLjAwYOOAgnJldmhpdmUg56e75Yiw6Z2e5Yqg5p2D77yMY292ZXJhZ2UgMC42NeKGkjEuMOOAggotICoqQ0kg5YWl5Y+jKirvvJpgLS1mYWlsLXVuZGVyIE5g77yIZXhpdCAwLzEvMu+8ieOAgWAtLXNhcmlmIFBBVEhg77yIMi4xLjDvvInjgIFgLS10YXJnZXRg44CBYC0tcXVpZXRg44CCCi0gc2VsZi10ZXN0IDcvN++8iOaWsOWiniBleGl0IOeggeaWreiogO+8ieOAggoKIyMgMS43LjIg4oCUIDIwMjYtMTItMzEKCi0g6YeH6ZuG5Zmo5bm25Y+R77yaYC90bXAvcDEvZHVwYCA0NS45N3Mg4oaSIDkuOTNz77yINC42w5fvvInjgIIKLSDnu4jnq6/lhpnlhaXkuZ/op6blj5EgaGludO+8mmBURVJNX1dBVENIYCArIGBzaGVsbFRvdWNoZWQoKWAgKyBgdW53cmFwKClgICsgYGZpbGVFeGlzdHNgIOWPjOinhuWbvu+8iGhpZGRlbkV4ZWMgYHRlc3QgLWVgIOafpSBwcm9vdCDlho3lm57pgIAgVkZT77yJ44CCCgojIyAxLjYuMCDigJQgMjAyNi0xMi0zMQoKLSBgc2xvcC1kZXRlY3RvciBwcm92ZWAg6Ieq5Yqo6K+B5o2u6Zeo56aB77yaYC0tcHJvdmUtYmVmb3JlYO+8jEhPTEQg4oaSIEJMT0NLRUTjgIIKLSDor63oqIDot6/nlLHvvJrmjInmianlsZXlkI3ot7Pov4fkuI3pgILnlKjph4fpm4blmajjgIIKCiMjIDEuNS4wIOKAlCAyMDI2LTEyLTMxCgotIFAy77ya5o6l5YWlIGBrYXJwZXNsb3Bg44CBYGNvZGVtZXRyaWNzYOOAgWBkZXRla3Rg77yI5Y+q5pSv5oyBIGAtLXJlcG9ydCBzYXJpZjpg77yJ44CCCgojIyAxLjQuMCDigJQgMjAyNi0xMi0zMQoKLSBQMe+8muaOpeWFpSBganNjcGRg77yI6YeN5aSN546H77yJKyBgc2FmZS1hbnl0aGluZ2DvvIjlronlhajnoazpl6jnpoHvvInjgIIKCiMjIDEuMy4wIOKAlCAyMDI2LTEyLTMxCgotIFAw77ya5o6l5YWlIGBhaV9zbG9wX2RldGVjdG9yYO+8iGBkZWZpY2l0X3Njb3JlYO+8iSsgYGNvZGVsZW5zYO+8iGhlYWx0aCB2Mu+8ie+8jOWdh+S9nCBgZXh0cmFfZGltZW5zaW9uc2DjgIIKCiMjIDEuMi54IOKAlCAyMDI2LTEyLTMxCgotIOivhOWIhuW3peWFt+WtkOWMhSBgY29kZV9yYWRhcl9zY29yZWDvvJpBSSDlj6/kuLvliqjosIPnlKjjgIIKLSBoaW50IOaMh+WQkeW3peWFt+iwg+eUqO+8jOS4jeWGjeaJi+aVsuWRveS7pOOAggotIOWPjCBgVG9vbHMuRmlsZXMuZXhpc3RzYCDmoKHpqozjgIIKCiMjIDEuMC4wIOKAlCAyMDI2LTEyLTI5CgotIE9wZXJpdCBUb29sUGtnIOiHquWKqOazqOWFpe+8mmB0b29sX2V4ZWN1dGlvbl9yZXN1bHRgIOiusOW9lSArIGBiZWZvcmVfc2VuZF90b19tb2RlbGAg5rOo5YWl44CCCg==
+# Changelog
+
+## 1.9.0 — 2027-01-01
+
+- **自包含资源**：`collect.py` / `code_radar.py` 通过 `manifest.resources` 内嵌进 ToolPkg；`code_radar_score` 运行时用 `ToolPkg.readResource` 解出内容，写到 proot 可见的 `/tmp/.code_radar_pkg` 执行，彻底去掉开发机项目路径与硬编码 identity 路径。实测在没有任何本地项目目录的前提下 `good.py` PASS 92.23。
+- **命令注入防护**：`target` / `proveBefore` / 输出路径 / heredoc 分隔符全部单引号安全引用（`q()` / `sq()`）；hint 只给 JSON 路径不拼可执行命令模板。实测 `a$(whoami).py`、`b\`id\`.py`、`c'quote.py` 均按普通路径处理。
+- **回归**：`leak.py` 仍 BLOCKED（rigour FAIL / secrets_found / safe-anything high+critical）。
+
+## 1.8.0 — 2026-12-31
+
+- **权重校准**：24 文件 4 档植入缺陷语料，Spearman ρ：ai_slop_detector −1.00、ailinter −0.95、fixmyslop −0.95、codelens −0.95、jscpd −0.80。旧表 0.40/0.35/0.25 对 tier0/tier1 都打 100.0（无区分度）；新表 `ai_slop_detector 0.60 / ailinter 0.25 / fixmyslop 0.15` 得 100/88.2/73.7/BLOCKED 单调。markup 改 `fixmyslop 1.00`。revhive 移到非加权，coverage 0.65→1.0。
+- **CI 入口**：`--fail-under N`（exit 0/1/2）、`--sarif PATH`（2.1.0）、`--target`、`--quiet`。
+- self-test 7/7（新增 exit 码断言）。
+
+## 1.7.2 — 2026-12-31
+
+- 采集器并发：`/tmp/p1/dup` 45.97s → 9.93s（4.6×）。
+- 终端写入也触发 hint：`TERM_WATCH` + `shellTouched()` + `unwrap()` + `fileExists` 双视图（hiddenExec `test -e` 查 proot 再回退 VFS）。
+
+## 1.6.0 — 2026-12-31
+
+- `slop-detector prove` 自动证据门禁：`--prove-before`，HOLD → BLOCKED。
+- 语言路由：按扩展名跳过不适用采集器。
+
+## 1.5.0 — 2026-12-31
+
+- P2：接入 `karpeslop`、`codemetrics`、`detekt`（只支持 `--report sarif:`）。
+
+## 1.4.0 — 2026-12-31
+
+- P1：接入 `jscpd`（重复率）+ `safe-anything`（安全硬门禁）。
+
+## 1.3.0 — 2026-12-31
+
+- P0：接入 `ai_slop_detector`（`deficit_score`）+ `codelens`（health v2），均作 `extra_dimensions`。
+
+## 1.2.x — 2026-12-31
+
+- 评分工具子包 `code_radar_score`：AI 可主动调用。
+- hint 指向工具调用，不再手敲命令。
+- 双 `Tools.Files.exists` 校验。
+
+## 1.0.0 — 2026-12-29
+
+- Operit ToolPkg 自动注入：`tool_execution_result` 记录 + `before_send_to_model` 注入。

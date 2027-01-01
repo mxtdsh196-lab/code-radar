@@ -1,1 +1,139 @@
-IyBjb2RlLXJhZGFyCgrnu5kgQUkg5YaZ5Luj56CB5omT57u85ZCI5YiG77yaMTMg5Liq6YeH6ZuG5Zmo5ZCE6Ieq6L6T5Ye657uT5p6E5YyW57uT5p6c77yM5b2S5LiA5YyW5Yqg5p2DICsg56Gs6Zeo56aB77yM5b6X5Yiw5LiA5LiqIDAtMTAwIOeahOWBpeW6t+WIhuOAggoK5YaZ5a6M5Luj56CB5ZCO6Ieq5Yqo5o+Q56S677yM5LiN6Z2g5omL5omTIHByb21wdOOAguWMheW9ouaAgeaYryBPcGVyaXQgVG9vbFBrZ++8muaUueaWh+S7tuWQjuWcqOS4i+S4gOi9rua2iOaBr+WJjeiHquWKqOmZhOS4iiBgPGNvZGVfcmFkYXJfaGludD5g77yM5ZCM5pe25pq06ZyyIGBjb2RlX3JhZGFyX3Njb3JlYCDlt6XlhbforqkgQUkg6Ieq5bex6LeR44CCCgpgYGAK5pS55Luj56CBIOKUgOKUgOKWuiDph4fpm4YgMTMg5Liq5bel5YW3IOKUgOKUgOKWuiDlvZLkuIDljJbvvIjlkIzlkJHljJbvvInilIDilIDilrog6Zeo56aBIOKUgOKUgOKWuiDliqDmnYMg4pSA4pSA4pa6IHZlcmRpY3QgSlNPTgogICAgICAgICAgICBjb2xsZWN0LnB5ICAgICAgICAgICAgICBjb2RlX3JhZGFyLnB5CmBgYAoKIyMg5Yqf6IO9CgotICoq5LiA5Y+l6K+d6LeR5YiGKirvvJpgY29kZV9yYWRhcl9zY29yZSh0YXJnZXQpYCDihpIgYHN0YXR1c2AgLyBgc2NvcmVgIC8g5ZCE57u05bqm5YGl5bq35YiGIC8gYGdhdGVzYAotICoqMTMg5Liq6YeH6ZuG5ZmoKirvvJpBSUxJTlRFUuOAgUZpeE15U2xvcOOAgVJldkhpdmXjgIFSaWdvdXLjgIFPcGVuQ29kZVJldmlld+OAgXNsb3AtZGV0ZWN0b3LjgIFjb2RlbGVuc+OAgWpzY3Bk44CBc2FmZS1hbnl0aGluZ+OAgUthcnBlU2xvcOOAgWNvZGVtZXRyaWNz44CBZGV0ZWt044CBcHJvdmUKLSAqKuehrOmXqOemgeS4jeWPr+eogOmHiioq77ya5a+G6ZKl44CB5Lil6YeN5ryP5rSe44CBUmlnb3VyIEZBSUzjgIHlronlhajpq5jljbHjgIFLb3RsaW4gZXJyb3LjgIFgcHJvdmVgIEhPTEQg4oaSIGBCTE9DS0VEYO+8jGBzY29yZT1udWxsYAotICoq5LiN5Lya6Z2Z6buY5Y+YIDAqKu+8muafkOe7tOW6piB1bmF2YWlsYWJsZSDml7bmnYPph43ph43mlrDlvZLkuIDljJbvvIxgY292ZXJhZ2VgIOaKpeWRiuWunumZheimhueblgotICoq5aSa6K+t6KiAKirvvJpQeXRob24gLyBKYXZhIC8gS290bGluIC8gQy1DKysgLyBHbyAvIFJ1c3QgLyBKUy1UUyAvIEhUTUwtQ1NTCi0gKipDSSDlhaXlj6MqKu+8mmAtLWZhaWwtdW5kZXIgTmDjgIFgLS1zYXJpZiBQQVRIYOOAgWAtLXF1aWV0YO+8jGV4aXQgMC8xLzIKLSAqKuadg+mHjeacieagoeWHhuS+neaNrioq77yaMjQg5paH5Lu2IDQg5qGj5qSN5YWl57y66Zm36K+t5paZ77yM6KeBIFtjYWxpYnJhdGUvQ0FMSUJSQVRJT04ubWRdKGNhbGlicmF0ZS9DQUxJQlJBVElPTi5tZCkKCiMjIOWuieijhQoKPiAqKnYxLjkuMCoq77ya6ISa5pys5bey5YaF5bWM5Zyo5YyF5YaFIGByZXNvdXJjZXMvYO+8jOivhOWIhuW3peWFt+i/kOihjOaXtuino+WHuuWIsCBgL3RtcC8uY29kZV9yYWRhcl9wa2dgIOaJp+ihjO+8jCoq5LiN5L6d6LWW5byA5Y+R5py66aG555uu6Lev5b6EKirvvJvmiYDmnInlpJbpg6jot6/lvoTnu48gc2hlbGwg5Y2V5byV5Y+35a6J5YWo5byV55So77yM6Ziy5q2i5ZG95Luk5rOo5YWl44CCCgpPcGVyaXQg5YaF77yI5o6o6I2Q77yJ77ya5LuO5biC5Zy65pCc57Si44CMQUkg5Luj56CB6K+E5YiG6Zu36L6+44CN77yI5p2h55uuIGBwYWNrYWdlLWNvZGUtcmFkYXItYXJ0aWZhY3QtMS05LTBg77yJ5a6J6KOF77yMCuaIluebtOaOpeWvvOWFpSByZWxlYXNlIOmZhOS7tiBgY29kZV9yYWRhci50b29scGtnYO+8jOWcqOWMheeuoeeQhuS4reWQr+eUqOOAggoKYGBgYmFzaApvcGVyaXQyIHBhY2thZ2UgaW1wb3J0IC9wYXRoL3RvL2NvZGVfcmFkYXIudG9vbHBrZwpvcGVyaXQyIHBhY2thZ2UgZW5hYmxlIGNvbS5vcGVyaXQuY29kZV9yYWRhcgpgYGAKCuWRveS7pOihjOS9v+eUqO+8mgoKYGBgYmFzaApweXRob24zIGNvbGxlY3QucHkgL3BhdGgvdG8vcmVwbyAtLW91dCByYXcuanNvbgpweXRob24zIGNvZGVfcmFkYXIucHkgLS1pbnB1dCByYXcuanNvbiAtLWxhbmcgL3BhdGgvdG8vcmVwbwpgYGAKCuS+nei1lu+8mmBhaWxpbnRlcmDjgIFgZml4bXlzbG9wYOOAgWByaWdvdXJg44CBYHNsb3AtZGV0ZWN0b3Jg44CBYGNvZGVsZW5zYOOAgWBqc2NwZGDjgIFgc2FmZS1hbnl0aGluZ2DjgIFgY29kZW1ldHJpY3Ng77ybYGRldGVrdGAg6ZyAIEphdmEgMjHjgILnvLrlpLHnmoTph4fpm4blmajmoIfkuLogYGF2YWlsYWJsZTogZmFsc2Vg77yM5LiN5Lya5omT5pat5YW25LuW5bel5YW344CCCgojIyDkvb/nlKgKCiMjIyDoh6rliqjmj5DnpLrvvIhPcGVyaXTvvIkKCuS/ruaUueaWh+S7tu+8iGB3cml0ZV9maWxlYCAvIGBlZGl0X2ZpbGVgIC8g57uI56uv5YaZ5YWl77yJ5ZCO77yM5LiL5LiA6L2u5raI5oGv5YmN5Lya6Ieq5Yqo6ZmE5Yqg77yaCgpgYGAKPGNvZGVfcmFkYXJfaGludD4K5Yia5pS56L+H55qE5paH5Lu277yaL3BhdGgvdG8vZmlsZS5weQrlj6/osIPnlKjlt6XlhbcgY29kZV9yYWRhcl9zY29yZTpjb2RlX3JhZGFyX3Njb3JlIOS8oCB7J3RhcmdldCc6ICcvcGF0aC90by9maWxlLnB5J30g55yf6LeR5LiA5qyh6K+E5YiGCjwvY29kZV9yYWRhcl9oaW50PgpgYGAKCuS4jeaLpuaIquW3peWFt+iwg+eUqO+8jOS4jemYu+WhnuWbnuWkjeOAggoKIyMjIEFJIOS4u+WKqOaJk+WIhgoKYGBgCmNvZGVfcmFkYXJfc2NvcmU6Y29kZV9yYWRhcl9zY29yZSB7InRhcmdldCI6ICIvcGF0aC90by9maWxlLnB5In0KYGBgCgrov5Tlm57vvJoKCmBgYGpzb24KeyJzdGF0dXMiOiAiUEFTUyIsICJzY29yZSI6IDkyLjIzLCAiYmFzZV9zY29yZSI6IDkyLjIzLAogImxhbmd1YWdlX2ZhbWlseSI6ICJkZWZhdWx0IiwgImNvdmVyYWdlIjogMS4wLAogImdhdGVzIjogW10sCiAiZXh0cmFfZGltZW5zaW9ucyI6IHsiY29kZWxlbnMiOiB7ImhlYWx0aCI6IDk4LjAsICJncmFkZSI6ICJBIn0sIC4uLn19CmBgYAoK5Y+v6YCJIGBwcm92ZUJlZm9yZWDvvJrkvKDlhaXkv67lpI3liY3nmoQgc2xvcC1kZXRlY3RvciDlv6vnhafvvIzpqozor4Hkv67lpI3mmK/lkKbnnJ/lrp7jgIIKCiMjIyBDSSDpl6jnpoEKCmBgYGJhc2gKcHl0aG9uMyBjb2RlX3JhZGFyLnB5IC0taW5wdXQgcmF3Lmpzb24gLS1mYWlsLXVuZGVyIDgwIC0tc2FyaWYgb3V0LnNhcmlmIC0tcXVpZXQKYGBgCgp8IOmAgOWHuueggSB8IOWQq+S5iSB8CnwtLS18LS0tfAp8IDAgfCDpgJrov4cgfAp8IDEgfCDliIbmlbDkvY7kuo7pmIjlgLwgLyBGQUlMIHwKfCAyIHwg56Gs6Zeo56aB5ZG95Lit77yIQkxPQ0tFRO+8iSB8CgojIyDor4TliIblj6PlvoQKCnwg5bel5YW3IHwg5Y6f5aeL5YiGIHwg5pa55ZCRIHwg5aSE55CGIHwKfC0tLXwtLS18LS0tfC0tLXwKfCBBSUxJTlRFUiB8IDAtMTAwIHF1YWxpdHkgfCDotorpq5jotorlpb0gfCDnm7TmjqXnlKggfAp8IEZpeE15U2xvcCB8IDAtMTAwIHNsb3AgfCAqKui2iumrmOi2iueznyoqIHwgYDEwMCAtIHNgIHwKfCBhaV9zbG9wX2RldGVjdG9yIHwgMC0xMDAgZGVmaWNpdCB8ICoq6LaK6auY6LaK57OfKiogfCBgMTAwIC0gc2AgfAp8IFJldkhpdmUgfCAwLTEwMCByaXNrIHwgKirotorpq5jotorljbHpmakqKiB8IGAxMDAgLSBzYO+8iOaXoCBrZXkg5pe25LiN5Y+C5LiO77yJIHwKfCBSaWdvdXIgfCBQQVNTL0ZBSUwvRVJST1IgfCDpl6jnpoEgfCDkuI3lj4LkuI7liqDmnYMgfAp8IGNvZGVsZW5zIHwgMC0xMDAgaGVhbHRoIHwg6LaK6auY6LaK5aW9IHwg5Y+C6ICD57u05bqmIHwKfCBqc2NwZCB8IOmHjeWkjeihjCAlIHwgKirotorpq5jotorns58qKiB8IGAxMDAgLSBwYCB8CgoqKuWKoOadgyoq77yIMjAyNi0xMi0zMSDmoKHlh4bvvInvvJoKCi0g6buY6K6k6K+t6KiA77yaYGFpX3Nsb3BfZGV0ZWN0b3IgMC42MCAvIEFJTElOVEVSIDAuMjUgLyBGaXhNeVNsb3AgMC4xNWAKLSDmoIforrDor63oqIDvvIhodG1sL2Nzcy92dWUvc3ZlbHRl4oCm77yJ77yaYEZpeE15U2xvcCAxLjAwYO+8iEFJTElOVEVSIOWvuSBIVE1MIOepuuWIhu+8jGFpX3Nsb3BfZGV0ZWN0b3Ig5LiN5pS2IEhUTUzvvIkKLSDmn5Dnu7TluqYgdW5hdmFpbGFibGUg4oaSIOadg+mHjemHjeaWsOW9kuS4gOWMlu+8jGBjb3ZlcmFnZWAg5oql5ZGK6KaG55uWCgoqKuehrOmXqOemgSoq77yI5Lu75LiA5ZG95LitIOKGkiBgQkxPQ0tFRGDvvIxgc2NvcmU9bnVsbGDvvInvvJoKCi0gYHJpZ291ciB2ZXJkaWN0ID0gRkFJTC9FUlJPUmAKLSBgYWlsaW50ZXIgc2VjcmV0c19mb3VuZCA+IDBgIOaIliBgY3JpdGljYWxfdnVsbnMgPiAwYAotIGBzYWZlX2FueXRoaW5nYCBoaWdoL2NyaXRpY2FsID4gMAotIGBkZXRla3RgIHdhcm5pbmcg4omlIDUg5oiWIGVycm9yID4gMAotIGBwcm92ZSBhY2NlcHRhbmNlID0gSE9MRGDvvIjorablkYrooqvmlLnlkI0v6ZqQ6JeP6ICM5LiN5piv55yf5L+u77yJCgojIyDnm67lvZXnu5PmnoQKCmBgYApjb2RlX3JhZGFyLnB5ICAgICAgIOW9kuS4gOWMliArIOmXqOemgSArIOWKoOadg++8jOi+k+WHuiB2ZXJkaWN077ybLS1zZWxmLXRlc3QgNy83CmNvbGxlY3QucHkgICAgICAgICAg5bm25Y+R6LCD55SoIDEzIOS4qumHh+mbhuWZqO+8iFRocmVhZFBvb2xFeGVjdXRvcu+8ie+8jOiQveebmOS4gOS7vSByYXcgSlNPTgpzY29yZV9ob29rLnB5ICAgICAgIENsYXVkZSBDb2RlIC8gQ3Vyc29yIOeahCBob29rIOWFpeWPo++8iOW/q+i3r+W+hO+8iQppbnN0YWxsX2hvb2tzLnB5ICAgIOW+gOS7k+W6k+WGmSAuY2xhdWRlL3NldHRpbmdzLmpzb24gLyAuY3Vyc29yL2hvb2tzLmpzb27vvIjluYLnrYnvvIkKb3Blcml0LXBrZy8gICAgICAgIE9wZXJpdCBUb29sUGtn77ya6Ieq5Yqo5o+Q56S66ZKp5a2QICsgY29kZV9yYWRhcl9zY29yZSDlt6XlhbcgKyDlhoXltYzotYTmupAKICBjb2RlX3JhZGFyL2Rpc3QvbWFpbi5qcyAgICAgICAgICAgICAgIHByb21wdCDms6jlhaUgaG9vawogIGNvZGVfcmFkYXIvcGFja2FnZXMvY29kZV9yYWRhcl9zY29yZS5qcyDor4TliIblt6XlhbflrZDljIUKICBjb2RlX3JhZGFyL3Jlc291cmNlcy97Y29sbGVjdC5weSxjb2RlX3JhZGFyLnB5fSDljIXlhoXoh6rljIXlkKvohJrmnKwKICBhcnRpZmFjdHMvY29kZV9yYWRhci50b29scGtnICAgICAgICAgIOaIkOWTgQpjYWxpYnJhdGUvICAgICAgICAgIOadg+mHjeagoeWHhu+8muivreaWmeeUn+aIkCArIOe7k+aenCArIENBTElCUkFUSU9OLm1kCnJlc2VhcmNoLyAgICAgICAgICAg5aSW6YOo6aG555uu6LCD56CU77yIR2l0SHViIOWFqOmHj+aJq+aPj++8jDQ0OCDlgJnpgInvvIkKYGBgCgojIyDms6jmhI/kuovpobkKCi0gKipBSUxJTlRFUiDlr7kgSFRNTC9DU1Mg5piv56m65YiGKirvvIhgSXNDb2RlTGFuZ3VhZ2U9ZmFsc2VgIOaXtue7mSAxMDDvvInigJTigJQg5b+F6aG75qCHIE4vQe+8jOS4jeiDveiuqeWug+ebluaOieecn+WunuS/oeWPtwotICoqc2xvcC1kZXRlY3RvciDnmoQgSlNPTiDlrZfmrrXmmK8gYGRlZmljaXRfc2NvcmVgKirvvIzkuI3mmK8gYHNjb3JlYAotICoqY29kZWxlbnMg5a+5IEhUTUwg6L+U5ZueIGBzY29yZT0wYCDkvYYgYGFzc2Vzc21lbnQ9aW5zdWZmaWNpZW50LWRhdGFgKiog4oCU4oCUIOW/hemhu+WIpCBgc2NvcmVkYO+8jOWQpuWImeWQg+S4gOS4quWBhyAwCi0gKipgc2xvcC1kZXRlY3RvciBwcm92ZWAg6IO95Yy65YiG55yf5L+u5LiO6JeP5ZGK6K2mKirvvJrnnJ/kv64gYFJFVklFV0FCTEUvRklYRURfQ0FORElEQVRFYO+8jOaUueWQjemakOiXjyBgSE9MRC9zeW1ib2xfcmVtb3ZlZGAKLSDmnYPph43moKHlh4bor63mlpnmmK/kurrpgKDnmoTvvIhuPTI077yM5YWoIFB5dGhvbu+8ie+8jOe7k+iuuuWPquimhueblue8uumZt+WvhuW6pue7tOW6pu+8jOS4jeS7o+ihqOS6uuexu+ivhOWuoeaEj+ingQoKIyMgTGljZW5zZQoKTUlUCg==
+# code-radar
+
+给 AI 写代码打综合分：13 个采集器各自输出结构化结果，归一化加权 + 硬门禁，得到一个 0-100 的健康分。
+
+写完代码后自动提示，不靠手打 prompt。包形态是 Operit ToolPkg：改文件后在下一轮消息前自动附上 `<code_radar_hint>`，同时暴露 `code_radar_score` 工具让 AI 自己跑。
+
+```
+改代码 ──► 采集 13 个工具 ──► 归一化（同向化）──► 门禁 ──► 加权 ──► verdict JSON
+            collect.py              code_radar.py
+```
+
+## 功能
+
+- **一句话跑分**：`code_radar_score(target)` → `status` / `score` / 各维度健康分 / `gates`
+- **13 个采集器**：AILINTER、FixMySlop、RevHive、Rigour、OpenCodeReview、slop-detector、codelens、jscpd、safe-anything、KarpeSlop、codemetrics、detekt、prove
+- **硬门禁不可稀释**：密钥、严重漏洞、Rigour FAIL、安全高危、Kotlin error、`prove` HOLD → `BLOCKED`，`score=null`
+- **不会静默变 0**：某维度 unavailable 时权重重新归一化，`coverage` 报告实际覆盖
+- **多语言**：Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS
+- **CI 入口**：`--fail-under N`、`--sarif PATH`、`--quiet`，exit 0/1/2
+- **权重有校准依据**：24 文件 4 档植入缺陷语料，见 [calibrate/CALIBRATION.md](calibrate/CALIBRATION.md)
+
+## 安装
+
+> **v1.9.0**：脚本已内嵌在包内 `resources/`，评分工具运行时解出到 `/tmp/.code_radar_pkg` 执行，**不依赖开发机项目路径**；所有外部路径经 shell 单引号安全引用，防止命令注入。
+
+Operit 内（推荐）：从市场搜索「AI 代码评分雷达」（条目 `package-code-radar-artifact-1-9-0`）安装，
+或直接导入 release 附件 `code_radar.toolpkg`，在包管理中启用。
+
+```bash
+operit2 package import /path/to/code_radar.toolpkg
+operit2 package enable com.operit.code_radar
+```
+
+命令行使用：
+
+```bash
+python3 collect.py /path/to/repo --out raw.json
+python3 code_radar.py --input raw.json --lang /path/to/repo
+```
+
+依赖：`ailinter`、`fixmyslop`、`rigour`、`slop-detector`、`codelens`、`jscpd`、`safe-anything`、`codemetrics`；`detekt` 需 Java 21。缺失的采集器标为 `available: false`，不会打断其他工具。
+
+## 使用
+
+### 自动提示（Operit）
+
+修改文件（`write_file` / `edit_file` / 终端写入）后，下一轮消息前会自动附加：
+
+```
+<code_radar_hint>
+刚改过的文件：/path/to/file.py
+可调用工具 code_radar_score:code_radar_score 传 {'target': '/path/to/file.py'} 真跑一次评分
+</code_radar_hint>
+```
+
+不拦截工具调用，不阻塞回复。
+
+### AI 主动打分
+
+```
+code_radar_score:code_radar_score {"target": "/path/to/file.py"}
+```
+
+返回：
+
+```json
+{"status": "PASS", "score": 92.23, "base_score": 92.23,
+ "language_family": "default", "coverage": 1.0,
+ "gates": [],
+ "extra_dimensions": {"codelens": {"health": 98.0, "grade": "A"}, ...}}
+```
+
+可选 `proveBefore`：传入修复前的 slop-detector 快照，验证修复是否真实。
+
+### CI 门禁
+
+```bash
+python3 code_radar.py --input raw.json --fail-under 80 --sarif out.sarif --quiet
+```
+
+| 退出码 | 含义 |
+|---|---|
+| 0 | 通过 |
+| 1 | 分数低于阈值 / FAIL |
+| 2 | 硬门禁命中（BLOCKED） |
+
+## 评分口径
+
+| 工具 | 原始分 | 方向 | 处理 |
+|---|---|---|---|
+| AILINTER | 0-100 quality | 越高越好 | 直接用 |
+| FixMySlop | 0-100 slop | **越高越糟** | `100 - s` |
+| ai_slop_detector | 0-100 deficit | **越高越糟** | `100 - s` |
+| RevHive | 0-100 risk | **越高越危险** | `100 - s`（无 key 时不参与） |
+| Rigour | PASS/FAIL/ERROR | 门禁 | 不参与加权 |
+| codelens | 0-100 health | 越高越好 | 参考维度 |
+| jscpd | 重复行 % | **越高越糟** | `100 - p` |
+
+**加权**（2026-12-31 校准）：
+
+- 默认语言：`ai_slop_detector 0.60 / AILINTER 0.25 / FixMySlop 0.15`
+- 标记语言（html/css/vue/svelte…）：`FixMySlop 1.00`（AILINTER 对 HTML 空分，ai_slop_detector 不收 HTML）
+- 某维度 unavailable → 权重重新归一化，`coverage` 报告覆盖
+
+**硬门禁**（任一命中 → `BLOCKED`，`score=null`）：
+
+- `rigour verdict = FAIL/ERROR`
+- `ailinter secrets_found > 0` 或 `critical_vulns > 0`
+- `safe_anything` high/critical > 0
+- `detekt` warning ≥ 5 或 error > 0
+- `prove acceptance = HOLD`（警告被改名/隐藏而不是真修）
+
+## 目录结构
+
+```
+code_radar.py       归一化 + 门禁 + 加权，输出 verdict；--self-test 7/7
+collect.py          并发调用 13 个采集器（ThreadPoolExecutor），落盘一份 raw JSON
+score_hook.py       Claude Code / Cursor 的 hook 入口（快路径）
+install_hooks.py    往仓库写 .claude/settings.json / .cursor/hooks.json（幂等）
+operit-pkg/        Operit ToolPkg：自动提示钩子 + code_radar_score 工具 + 内嵌资源
+  code_radar/dist/main.js               prompt 注入 hook
+  code_radar/packages/code_radar_score.js 评分工具子包
+  code_radar/resources/{collect.py,code_radar.py} 包内自包含脚本
+  artifacts/code_radar.toolpkg          成品
+calibrate/          权重校准：语料生成 + 结果 + CALIBRATION.md
+research/           外部项目调研（GitHub 全量扫描，448 候选）
+```
+
+## 注意事项
+
+- **AILINTER 对 HTML/CSS 是空分**（`IsCodeLanguage=false` 时给 100）—— 必须标 N/A，不能让它盖掉真实信号
+- **slop-detector 的 JSON 字段是 `deficit_score`**，不是 `score`
+- **codelens 对 HTML 返回 `score=0` 但 `assessment=insufficient-data`** —— 必须判 `scored`，否则吃一个假 0
+- **`slop-detector prove` 能区分真修与藏告警**：真修 `REVIEWABLE/FIXED_CANDIDATE`，改名隐藏 `HOLD/symbol_removed`
+- 权重校准语料是人造的（n=24，全 Python），结论只覆盖缺陷密度维度，不代表人类评审意见
+
+## License
+
+MIT

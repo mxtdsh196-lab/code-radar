@@ -1,1 +1,452 @@
-IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJjb2RlLXJhZGFyOiBub3JtYWxpemUgKyBhZ2dyZWdhdGUgbXVsdGktdG9vbCBjb2RlIHNjb3Jlcy4KClNpbmdsZSBzb3VyY2Ugb2YgdHJ1dGggZm9yIHNjb3JlIGRpcmVjdGlvbiwgZ2F0ZSBvdmVycmlkZSBhbmQgbGFuZ3VhZ2Ugcm91dGluZy4KUmVhZHMgb25lIGNvbGxlY3RlZCBKU09OIChzZWUgY29sbGVjdC5weSkgYW5kIGVtaXRzIG9uZSB2ZXJkaWN0IEpTT04uCgpTY29yZSBkaXJlY3Rpb24gKHZlcmlmaWVkIGJ5IHJ1bm5pbmcgdGhlIGJpbmFyaWVzIG9uIDIwMjYtMTItMjkpOgogIEFJTElOVEVSICAgICA6IDAtMTAwIHF1YWxpdHksIGhpZ2hlciBpcyBCRVRURVIgICAgICAgIC0+IHVzZSBhcy1pcwogIEZpeE15U2xvcCAgICA6IDAtMTAwIHNsb3AsICAgIGhpZ2hlciBpcyBXT1JTRSAoMD1jbGVhbiktPiAxMDAgLSBzY29yZQogIFJldkhpdmUgICAgICA6IDAtMTAwIHJpc2ssICAgIGhpZ2hlciBpcyBXT1JTRSAoMD1zYWZlKSAtPiAxMDAgLSBzY29yZQogIFJpZ291ciAgICAgICA6IFBBU1MvRkFJTC9FUlJPUiBnYXRlLCBOT1QgYSB3ZWlnaHRlZCB0ZXJtIC0+IG92ZXJyaWRlCiAgT3BlbkNvZGVSZXZpZXc6IGxpbmUgaXNzdWVzLCBubyB0b3RhbCBzY29yZSAgICAgICAgICAgLT4gc2V2ZXJpdHkgZGVkdWN0aW9uCgpTdGRsaWIgb25seS4gYHB5dGhvbjMgY29kZV9yYWRhci5weSAtLXNlbGYtdGVzdGAgcnVucyA2IGNoZWNrcy4KIiIiCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBhcmdwYXJzZQppbXBvcnQganNvbgppbXBvcnQgc3lzCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKIyBXZWlnaHQgdGFibGUgYnkgbGFuZ3VhZ2UgZmFtaWx5LiBNaXNzaW5nIC8gTi9BIGRpbWVuc2lvbnMgcmUtbm9ybWFsaXplIHNvIHRoYXQKIyBhbiBhYnNlbnQgc2NvcmUgbmV2ZXIgc2lsZW50bHkgYmVjb21lcyBhIDAuCiMgQ2FsaWJyYXRlZCAyMDI2LTEyLTMxIG9uIGEgMjQtZmlsZSBwbGFudGVkLWRlZmVjdCBjb3JwdXMKIyAoY2FsaWJyYXRlL2NvcnB1czogNCB0aWVycyB4IDYgdmFyaWFudHMsIHRpZXIgPSBkZWZlY3QgbG9hZCkuCiMgICBTcGVhcm1hbiByaG8gdnMgdGllciAgIGFpX3Nsb3BfZGV0ZWN0b3IgLTEuMDAsIGFpbGludGVyIC0wLjk1LAojICAgICAgICAgICAgICAgICAgICAgICAgICBmaXhteXNsb3AgLTAuOTUsIGNvZGVsZW5zIC0wLjk1LCBqc2NwZCAtMC44MAojICAgVW5kZXIgdGhlIG9sZCAwLjQwLzAuMzUvMC4yNSB0YWJsZSB0aWVyMCBhbmQgdGllcjEgYm90aCBzY29yZWQgMTAwLjAKIyAgIChubyBzZXBhcmF0aW9uKS4gQWRkaW5nIGFpX3Nsb3BfZGV0ZWN0b3IgbWFrZXMgdGhlIDQgdGllcnMgbW9ub3RvbmUKIyAgICgxMDAgLyA4OCAvIDc0IC8gMzAgYXQgMC4yNS8wLjE1LzAuNjApIHdpdGggZ2FwMC0zID0gNzAuMC4KIyByZXZoaXZlIHN0YXlzIGRlY2xhcmVkIGF0IDAuMzUgd2VpZ2h0IGJ1dCBpcyB1bmF2YWlsYWJsZSB3aXRob3V0IGFuCiMgTExNX0FQSV9LRVksIHNvIGl0cyB3ZWlnaHQgcmUtbm9ybWFsaXplcyBhd2F5IChjb3ZlcmFnZSBkcm9wcyB0byAwLjY1KS4KV0VJR0hUUyA9IHsKICAgICJkZWZhdWx0IjogeyJhaV9zbG9wX2RldGVjdG9yIjogMC42MCwgImFpbGludGVyIjogMC4yNSwgImZpeG15c2xvcCI6IDAuMTV9LAogICAgIm1hcmt1cCI6ICB7ImZpeG15c2xvcCI6IDEuMDB9LAp9CiMgRGltZW5zaW9ucyB0aGF0IGFyZSByZXBvcnRlZCBidXQgbmV2ZXIgZW50ZXIgdGhlIHdlaWdodGVkIHNjb3JlICh0aGV5IGFyZQojIGdhdGVzIG9yIGV2aWRlbmNlIG9ubHkpLiBLZXB0IGhlcmUgc28gYWdncmVnYXRlKCkgY2FuIHJlbm9ybWFsaXplIGNsZWFubHkuCldFSUdIVEVEX0RJTVMgPSAoImFpbGludGVyIiwgImZpeG15c2xvcCIsICJyZXZoaXZlIiwgImFpX3Nsb3BfZGV0ZWN0b3IiKQpNQVJLVVBfRVhUID0geyIuaHRtbCIsICIuaHRtIiwgIi5jc3MiLCAiLnNjc3MiLCAiLnNhc3MiLCAiLmxlc3MiLCAiLnZ1ZSIsICIuc3ZlbHRlIiwgIi5hc3RybyJ9CgpTRVZFUklUWV9ERURVQ1RJT04gPSB7ImNyaXRpY2FsIjogOC4wLCAiaGlnaCI6IDQuMCwgIm1lZGl1bSI6IDEuNSwgImxvdyI6IDAuNCwgImluZm8iOiAwLjB9CkhBUkRfU0VWRVJJVElFUyA9IHsiY3JpdGljYWwifQoKCmRlZiBjbGFtcCh2OiBmbG9hdCkgLT4gZmxvYXQ6CiAgICByZXR1cm4gbWF4KDAuMCwgbWluKDEwMC4wLCB2KSkKCgpkZWYgbm9ybWFsaXplKHJhdzogZGljdCkgLT4gZGljdDoKICAgICIiIkNvbnZlcnQgZWFjaCBjb2xsZWN0b3IncyBuYXRpdmUgc2NvcmUgaW50byBoZWFsdGggc2VtYW50aWNzIChoaWdoZXI9YmV0dGVyKS4KCiAgICBNaXNzaW5nIG9yIGV4cGxpY2l0bHkgTi9BIGRpbWVuc2lvbnMgcmV0dXJuIGF2YWlsYWJsZT1GYWxzZSwgbmV2ZXIgMC4KICAgICIiIgogICAgb3V0ID0ge30KICAgIGEgPSByYXcuZ2V0KCJhaWxpbnRlciIpIG9yIHt9CiAgICBxID0gYS5nZXQoInF1YWxpdHlfc2NvcmUiKQogICAgb3V0WyJhaWxpbnRlciJdID0gewogICAgICAgICJhdmFpbGFibGUiOiBpc2luc3RhbmNlKHEsIChpbnQsIGZsb2F0KSksCiAgICAgICAgImhlYWx0aCI6IGNsYW1wKGZsb2F0KHEpKSBpZiBpc2luc3RhbmNlKHEsIChpbnQsIGZsb2F0KSkgZWxzZSBOb25lLAogICAgICAgICJyYXciOiBxLAogICAgICAgICJkaXJlY3Rpb24iOiAiaGlnaGVyX2JldHRlciIsCiAgICB9CgogICAgZiA9IHJhdy5nZXQoImZpeG15c2xvcCIpIG9yIHt9CiAgICBzID0gZi5nZXQoInNsb3Bfc2NvcmUiKQogICAgb3V0WyJmaXhteXNsb3AiXSA9IHsKICAgICAgICAiYXZhaWxhYmxlIjogaXNpbnN0YW5jZShzLCAoaW50LCBmbG9hdCkpLAogICAgICAgICJoZWFsdGgiOiBjbGFtcCgxMDAuMCAtIGZsb2F0KHMpKSBpZiBpc2luc3RhbmNlKHMsIChpbnQsIGZsb2F0KSkgZWxzZSBOb25lLAogICAgICAgICJyYXciOiBzLAogICAgICAgICJkaXJlY3Rpb24iOiAibG93ZXJfYmV0dGVyX2ludmVydGVkIiwKICAgIH0KCiAgICByID0gcmF3LmdldCgicmV2aGl2ZSIpIG9yIHt9CiAgICByaXNrID0gci5nZXQoInJpc2tfc2NvcmUiKQogICAgb3V0WyJyZXZoaXZlIl0gPSB7CiAgICAgICAgImF2YWlsYWJsZSI6IGlzaW5zdGFuY2UocmlzaywgKGludCwgZmxvYXQpKSwKICAgICAgICAiaGVhbHRoIjogY2xhbXAoMTAwLjAgLSBmbG9hdChyaXNrKSkgaWYgaXNpbnN0YW5jZShyaXNrLCAoaW50LCBmbG9hdCkpIGVsc2UgTm9uZSwKICAgICAgICAicmF3IjogcmlzaywKICAgICAgICAiZGlyZWN0aW9uIjogImxvd2VyX2JldHRlcl9pbnZlcnRlZCIsCiAgICB9CgogICAgZyA9IHJhdy5nZXQoInJpZ291ciIpIG9yIHt9CiAgICB2ZXJkaWN0ID0gZy5nZXQoInZlcmRpY3QiKQogICAgb3V0WyJyaWdvdXIiXSA9IHsKICAgICAgICAiYXZhaWxhYmxlIjogaXNpbnN0YW5jZSh2ZXJkaWN0LCBzdHIpLAogICAgICAgICJ2ZXJkaWN0IjogdmVyZGljdC51cHBlcigpIGlmIGlzaW5zdGFuY2UodmVyZGljdCwgc3RyKSBlbHNlIE5vbmUsCiAgICB9CgogICAgIyBFeHRyYSBkaW1lbnNpb25zOiByZXBvcnRlZCBmb3IgZXZpZGVuY2UsIE5PVCBkb3VibGUtY291bnRlZCB3aXRoIGV4aXN0aW5nCiAgICAjIHdlaWdodGVkIGJ1Y2tldHMgKEFJTElOVEVSICsgY29kZWxlbnMgYXJlIGJvdGggY29tcG9zaXRlIGhlYWx0aCBzY29yZXM7CiAgICAjIEZpeE15U2xvcCArIGFpLXNsb3AtZGV0ZWN0b3IgYXJlIGJvdGggc2xvcCBzY29yZXMpLgogICAgYSA9IHJhdy5nZXQoImFpX3Nsb3BfZGV0ZWN0b3IiKSBvciB7fQogICAgZCA9IGEuZ2V0KCJkZWZpY2l0X3Njb3JlIikKICAgIG91dFsiYWlfc2xvcF9kZXRlY3RvciJdID0gewogICAgICAgICJhdmFpbGFibGUiOiBhLmdldCgiYXZhaWxhYmxlIikgaXMgVHJ1ZSBhbmQgaXNpbnN0YW5jZShkLCAoaW50LCBmbG9hdCkpLAogICAgICAgICJoZWFsdGgiOiBjbGFtcCgxMDAuMCAtIGZsb2F0KGQpKSBpZiBpc2luc3RhbmNlKGQsIChpbnQsIGZsb2F0KSkgZWxzZSBOb25lLAogICAgICAgICJyYXciOiBkLAogICAgICAgICJkaXJlY3Rpb24iOiAibG93ZXJfYmV0dGVyX2ludmVydGVkIiwKICAgICAgICAic3RhdHVzIjogYS5nZXQoInN0YXR1cyIpIG9yIGEuZ2V0KCJvdmVyYWxsX3N0YXR1cyIpLAogICAgfQogICAgYyA9IHJhdy5nZXQoImNvZGVsZW5zIikgb3Ige30KICAgIGggPSBjLmdldCgiaGVhbHRoX3Njb3JlIikKICAgIG91dFsiY29kZWxlbnMiXSA9IHsKICAgICAgICAiYXZhaWxhYmxlIjogYy5nZXQoImF2YWlsYWJsZSIpIGlzIFRydWUgYW5kIGlzaW5zdGFuY2UoaCwgKGludCwgZmxvYXQpKSwKICAgICAgICAiaGVhbHRoIjogY2xhbXAoZmxvYXQoaCkpIGlmIGlzaW5zdGFuY2UoaCwgKGludCwgZmxvYXQpKSBlbHNlIE5vbmUsCiAgICAgICAgInJhdyI6IGgsCiAgICAgICAgImRpcmVjdGlvbiI6ICJoaWdoZXJfYmV0dGVyIiwKICAgICAgICAiZ3JhZGUiOiBjLmdldCgiZ3JhZGUiKSwKICAgICAgICAiY29uZmlkZW5jZSI6IGMuZ2V0KCJjb25maWRlbmNlIiksCiAgICB9CiAgICBqID0gcmF3LmdldCgianNjcGQiKSBvciB7fQogICAgcCA9IGouZ2V0KCJkdXBsaWNhdGlvbl9wZXJjZW50YWdlIikKICAgIG91dFsianNjcGQiXSA9IHsKICAgICAgICAiYXZhaWxhYmxlIjogai5nZXQoImF2YWlsYWJsZSIpIGlzIFRydWUgYW5kIGlzaW5zdGFuY2UocCwgKGludCwgZmxvYXQpKSwKICAgICAgICAiaGVhbHRoIjogY2xhbXAoMTAwLjAgLSBmbG9hdChwKSkgaWYgaXNpbnN0YW5jZShwLCAoaW50LCBmbG9hdCkpIGVsc2UgTm9uZSwKICAgICAgICAicmF3IjogcCwKICAgICAgICAiZGlyZWN0aW9uIjogImxvd2VyX2JldHRlcl9pbnZlcnRlZCIsCiAgICAgICAgImNsb25lcyI6IGouZ2V0KCJjbG9uZXMiKSwKICAgICAgICAiZHVwbGljYXRlZF9saW5lcyI6IGouZ2V0KCJkdXBsaWNhdGVkX2xpbmVzIiksCiAgICAgICAgImxpbmVzIjogai5nZXQoImxpbmVzIiksCiAgICB9CiAgICBrID0gcmF3LmdldCgia2FycGVzbG9wIikgb3Ige30KICAgIHNpID0gay5nZXQoInNsb3BfaW5kZXhfdG90YWwiKQogICAgb3V0WyJrYXJwZXNsb3AiXSA9IHsKICAgICAgICAiYXZhaWxhYmxlIjogay5nZXQoImF2YWlsYWJsZSIpIGlzIFRydWUgYW5kIGlzaW5zdGFuY2Uoc2ksIChpbnQsIGZsb2F0KSksCiAgICAgICAgImhlYWx0aCI6IGNsYW1wKDEwMC4wIC0gZmxvYXQoc2kpKSBpZiBpc2luc3RhbmNlKHNpLCAoaW50LCBmbG9hdCkpIGVsc2UgTm9uZSwKICAgICAgICAicmF3Ijogc2ksCiAgICAgICAgImRpcmVjdGlvbiI6ICJsb3dlcl9iZXR0ZXJfaW52ZXJ0ZWQiLAogICAgICAgICJheGVzIjogay5nZXQoImF4ZXMiKSBvciB7fSwKICAgIH0KICAgIGNtID0gcmF3LmdldCgiY29kZW1ldHJpY3MiKSBvciB7fQogICAgb3V0WyJjb2RlbWV0cmljcyJdID0gewogICAgICAgICJhdmFpbGFibGUiOiBjbS5nZXQoImF2YWlsYWJsZSIpIGlzIFRydWUsCiAgICAgICAgImZ1bmN0aW9ucyI6IGNtLmdldCgiZnVuY3Rpb25zIikgb3IgMCwKICAgICAgICAibWF4X2NvZ25pdGl2ZSI6IGNtLmdldCgibWF4X2NvZ25pdGl2ZSIpLAogICAgICAgICJtYXhfY3ljbG9tYXRpYyI6IGNtLmdldCgibWF4X2N5Y2xvbWF0aWMiKSwKICAgICAgICAiYXZnX2NvZ25pdGl2ZSI6IGNtLmdldCgiYXZnX2NvZ25pdGl2ZSIpLAogICAgICAgICJoaWdoX2NvbXBsZXhpdHlfY291bnQiOiBsZW4oY20uZ2V0KCJoaWdoX2NvbXBsZXhpdHlfZnVuY3Rpb25zIikgb3IgW10pLAogICAgfQogICAgZGsgPSByYXcuZ2V0KCJkZXRla3QiKSBvciB7fQogICAgb3V0WyJkZXRla3QiXSA9IHsKICAgICAgICAiYXZhaWxhYmxlIjogZGsuZ2V0KCJhdmFpbGFibGUiKSBpcyBUcnVlLAogICAgICAgICJmaW5kaW5nc19jb3VudCI6IGRrLmdldCgiZmluZGluZ3NfY291bnQiKSBvciAwLAogICAgICAgICJieV9zZXZlcml0eSI6IGRrLmdldCgiYnlfc2V2ZXJpdHkiKSBvciB7fSwKICAgICAgICAicnVsZXMiOiAoZGsuZ2V0KCJydWxlcyIpIG9yIFtdKVs6MjBdLAogICAgfQogICAgcHYgPSByYXcuZ2V0KCJwcm92ZSIpIG9yIHt9CiAgICBvdXRbInByb3ZlIl0gPSB7CiAgICAgICAgImF2YWlsYWJsZSI6IHB2LmdldCgiYXZhaWxhYmxlIikgaXMgVHJ1ZSwKICAgICAgICAiYWNjZXB0YW5jZSI6IHB2LmdldCgiYWNjZXB0YW5jZSIpLAogICAgICAgICJjb3VudHMiOiBwdi5nZXQoImNvdW50cyIpIG9yIHt9LAogICAgICAgICJuZXdfZmluZGluZ3MiOiBwdi5nZXQoIm5ld19maW5kaW5ncyIpLAogICAgICAgICJyZWplY3RlZCI6IHB2LmdldCgicmVqZWN0ZWQiKSBvciBbXSwKICAgIH0KICAgIHJldHVybiBvdXQKCgpkZWYgY29sbGVjdF9nYXRlcyhyYXc6IGRpY3QsIG5vcm06IGRpY3QpIC0+IGxpc3RbZGljdF06CiAgICAiIiJIYXJkIGdhdGVzIGFyZSBub24tb3ZlcnJpZGFibGU7IEFJIHNjb3JlcyBjYW5ub3QgZGlsdXRlIHRoZW0uIiIiCiAgICBnYXRlcyA9IFtdCiAgICBpZiBub3JtWyJyaWdvdXIiXVsidmVyZGljdCJdID09ICJGQUlMIjoKICAgICAgICBnYXRlcy5hcHBlbmQoeyJzb3VyY2UiOiAicmlnb3VyIiwgInJlYXNvbiI6ICJyaWdvdXIgdmVyZGljdD1GQUlMIn0pCiAgICBpZiBub3JtWyJyaWdvdXIiXVsidmVyZGljdCJdID09ICJFUlJPUiI6CiAgICAgICAgZ2F0ZXMuYXBwZW5kKHsic291cmNlIjogInJpZ291ciIsICJyZWFzb24iOiAicmlnb3VyIHZlcmRpY3Q9RVJST1IgKG5ldmVyIGEgcGFzcykifSkKICAgIGEgPSByYXcuZ2V0KCJhaWxpbnRlciIpIG9yIHt9CiAgICBpZiBhLmdldCgic2VjcmV0c19mb3VuZCIsIDApID4gMDoKICAgICAgICBnYXRlcy5hcHBlbmQoeyJzb3VyY2UiOiAiYWlsaW50ZXIiLCAicmVhc29uIjogZiJzZWNyZXRzX2ZvdW5kPXthWydzZWNyZXRzX2ZvdW5kJ119In0pCiAgICBpZiBhLmdldCgiY3JpdGljYWxfdnVsbnMiLCAwKSA+IDA6CiAgICAgICAgZ2F0ZXMuYXBwZW5kKHsic291cmNlIjogImFpbGludGVyIiwgInJlYXNvbiI6IGYiY3JpdGljYWxfdnVsbnM9e2FbJ2NyaXRpY2FsX3Z1bG5zJ119In0pCiAgICBmID0gcmF3LmdldCgiZml4bXlzbG9wIikgb3Ige30KICAgIGlmIGYuZ2V0KCJmYWlsX29uX2hpdCIpIGlzIFRydWU6CiAgICAgICAgZ2F0ZXMuYXBwZW5kKHsic291cmNlIjogImZpeG15c2xvcCIsICJyZWFzb24iOiAic2V2ZXJpdHkgPj0gZmFpbF9vbiB0aHJlc2hvbGQifSkKICAgIHNhID0gcmF3LmdldCgic2FmZV9hbnl0aGluZyIpIG9yIHt9CiAgICBpZiBzYS5nZXQoImF2YWlsYWJsZSIpIGlzIFRydWU6CiAgICAgICAgc2V2ID0gc2EuZ2V0KCJieV9zZXZlcml0eSIpIG9yIHt9CiAgICAgICAgaGlnaCA9IGludChzZXYuZ2V0KCJoaWdoIiwgMCkgb3IgMCkKICAgICAgICBjcml0ID0gaW50KHNldi5nZXQoImNyaXRpY2FsIiwgMCkgb3IgMCkKICAgICAgICBpZiBoaWdoICsgY3JpdCA+IDA6CiAgICAgICAgICAgIGdhdGVzLmFwcGVuZCh7InNvdXJjZSI6ICJzYWZlX2FueXRoaW5nIiwgInJlYXNvbiI6IGYiaGlnaCs9e2hpZ2h9LCBjcml0aWNhbD17Y3JpdH0ifSkKICAgIGRrID0gcmF3LmdldCgiZGV0ZWt0Iikgb3Ige30KICAgIGRzZXYgPSBkay5nZXQoImJ5X3NldmVyaXR5Iikgb3Ige30KICAgIGRoID0gaW50KGRzZXYuZ2V0KCJlcnJvciIsIDApIG9yIDApCiAgICBkdyA9IGludChkc2V2LmdldCgid2FybmluZyIsIDApIG9yIDApCiAgICBpZiBkaCA+IDAgb3IgZHcgPj0gNToKICAgICAgICBnYXRlcy5hcHBlbmQoeyJzb3VyY2UiOiAiZGV0ZWt0IiwgInJlYXNvbiI6IGYiZXJyb3I9e2RofSwgd2FybmluZz17ZHd9In0pCiAgICBwdiA9IHJhdy5nZXQoInByb3ZlIikgb3Ige30KICAgIGlmIHB2LmdldCgiYXZhaWxhYmxlIikgaXMgVHJ1ZSBhbmQgcHYuZ2V0KCJhY2NlcHRhbmNlIikgPT0gIkhPTEQiOgogICAgICAgIGNvdW50cyA9IHB2LmdldCgiY291bnRzIikgb3Ige30KICAgICAgICByZWFzb24gPSAiLCAiLmpvaW4oZiJ7a309e3Z9IiBmb3IgaywgdiBpbiBjb3VudHMuaXRlbXMoKSkgb3IgInVudmVyaWZpZWQgZml4IgogICAgICAgIGdhdGVzLmFwcGVuZCh7InNvdXJjZSI6ICJwcm92ZSIsICJyZWFzb24iOiBmImFjY2VwdGFuY2U9SE9MRCAoe3JlYXNvbn0pIn0pCiAgICByZXR1cm4gZ2F0ZXMKCgpkZWYgZGVkdWNlX2lzc3Vlcyhpc3N1ZXM6IGxpc3RbZGljdF0pIC0+IHR1cGxlW2Zsb2F0LCBib29sXToKICAgICIiIkNvbnZlcnQgbGluZS1sZXZlbCBmaW5kaW5ncyAoT3BlbkNvZGVSZXZpZXcgZXRjLikgaW50byBhIHNvZnQgZGVkdWN0aW9uLiIiIgogICAgcGVuYWx0eSA9IDAuMAogICAgaGFzX2hhcmQgPSBGYWxzZQogICAgZm9yIGl0IGluIGlzc3VlczoKICAgICAgICBzZXYgPSBzdHIoaXQuZ2V0KCJzZXZlcml0eSIsICJpbmZvIikpLmxvd2VyKCkKICAgICAgICBwZW5hbHR5ICs9IFNFVkVSSVRZX0RFRFVDVElPTi5nZXQoc2V2LCAwLjApCiAgICAgICAgaWYgc2V2IGluIEhBUkRfU0VWRVJJVElFUyBhbmQgaXQuZ2V0KCJoYXJkX2dhdGUiKSBpcyBUcnVlOgogICAgICAgICAgICBoYXNfaGFyZCA9IFRydWUKICAgIHJldHVybiBwZW5hbHR5LCBoYXNfaGFyZAoKCmRlZiBhZ2dyZWdhdGUocmF3OiBkaWN0LCBsYW5nOiBzdHIgPSAiZGVmYXVsdCIpIC0+IGRpY3Q6CiAgICBub3JtID0gbm9ybWFsaXplKHJhdykKICAgIGV4dCA9IFBhdGgobGFuZykuc3VmZml4Lmxvd2VyKCkgaWYgIi4iIGluIGxhbmcgZWxzZSAiIgogICAgZmFtaWx5ID0gIm1hcmt1cCIgaWYgZXh0IGluIE1BUktVUF9FWFQgZWxzZSAiZGVmYXVsdCIKICAgIHdlaWdodHMgPSBXRUlHSFRTW2ZhbWlseV0KCiAgICBudW0gPSAwLjAKICAgIGRlbiA9IDAuMAogICAgZm9yIG5hbWUsIHcgaW4gd2VpZ2h0cy5pdGVtcygpOgogICAgICAgIGQgPSBub3JtLmdldChuYW1lKSBvciB7fQogICAgICAgIGlmIGQuZ2V0KCJhdmFpbGFibGUiKSBhbmQgdyA+IDAgYW5kIGlzaW5zdGFuY2UoZC5nZXQoImhlYWx0aCIpLCAoaW50LCBmbG9hdCkpOgogICAgICAgICAgICBudW0gKz0gZFsiaGVhbHRoIl0gKiB3CiAgICAgICAgICAgIGRlbiArPSB3CgogICAgYmFzZV9zY29yZSA9IHJvdW5kKG51bSAvIGRlbiwgMikgaWYgZGVuID4gMCBlbHNlIE5vbmUKICAgIHBlbmFsdHksIGlzc3VlX2hhcmQgPSBkZWR1Y2VfaXNzdWVzKHJhdy5nZXQoImlzc3VlcyIpIG9yIFtdKQogICAgZmluYWxfc2NvcmUgPSByb3VuZChjbGFtcChiYXNlX3Njb3JlIC0gcGVuYWx0eSksIDIpIGlmIGJhc2Vfc2NvcmUgaXMgbm90IE5vbmUgZWxzZSBOb25lCgogICAgZ2F0ZXMgPSBjb2xsZWN0X2dhdGVzKHJhdywgbm9ybSkKICAgIGlmIGlzc3VlX2hhcmQ6CiAgICAgICAgZ2F0ZXMuYXBwZW5kKHsic291cmNlIjogImlzc3VlcyIsICJyZWFzb24iOiAiY3JpdGljYWwgaXNzdWUgbWFya2VkIGhhcmRfZ2F0ZSJ9KQoKICAgIHN0YXR1cyA9ICJCTE9DS0VEIiBpZiBnYXRlcyBlbHNlICgKICAgICAgICAiUEFTUyIgaWYgZmluYWxfc2NvcmUgaXMgbm90IE5vbmUgYW5kIGZpbmFsX3Njb3JlID49IDc1IGVsc2UKICAgICAgICAiV0FSTiIgaWYgZmluYWxfc2NvcmUgaXMgbm90IE5vbmUgYW5kIGZpbmFsX3Njb3JlID49IDU1IGVsc2UgIkZBSUwiCiAgICApCgogICAgcmV0dXJuIHsKICAgICAgICAic3RhdHVzIjogc3RhdHVzLAogICAgICAgICJzY29yZSI6IE5vbmUgaWYgZ2F0ZXMgZWxzZSBmaW5hbF9zY29yZSwKICAgICAgICAiYmFzZV9zY29yZSI6IGJhc2Vfc2NvcmUsCiAgICAgICAgImlzc3VlX3BlbmFsdHkiOiByb3VuZChwZW5hbHR5LCAyKSwKICAgICAgICAibGFuZ3VhZ2VfZmFtaWx5IjogZmFtaWx5LAogICAgICAgICJjb3ZlcmFnZSI6IHJvdW5kKGRlbiwgMiksCiAgICAgICAgImRpbWVuc2lvbnMiOiBub3JtLAogICAgICAgICJleHRyYV9kaW1lbnNpb25zIjogewogICAgICAgICAgICAiYWlfc2xvcF9kZXRlY3RvciI6IG5vcm1bImFpX3Nsb3BfZGV0ZWN0b3IiXSwKICAgICAgICAgICAgImNvZGVsZW5zIjogbm9ybVsiY29kZWxlbnMiXSwKICAgICAgICAgICAgImpzY3BkIjogbm9ybVsianNjcGQiXSwKICAgICAgICAgICAgInNhZmV0eSI6IHsKICAgICAgICAgICAgICAgICJhdmFpbGFibGUiOiAocmF3LmdldCgic2FmZV9hbnl0aGluZyIpIG9yIHt9KS5nZXQoImF2YWlsYWJsZSIpIGlzIFRydWUsCiAgICAgICAgICAgICAgICAiZmluZGluZ3NfY291bnQiOiAocmF3LmdldCgic2FmZV9hbnl0aGluZyIpIG9yIHt9KS5nZXQoImZpbmRpbmdzX2NvdW50Iikgb3IgMCwKICAgICAgICAgICAgICAgICJieV9zZXZlcml0eSI6IChyYXcuZ2V0KCJzYWZlX2FueXRoaW5nIikgb3Ige30pLmdldCgiYnlfc2V2ZXJpdHkiKSBvciB7fSwKICAgICAgICAgICAgICAgICJieV9mYW1pbHkiOiAocmF3LmdldCgic2FmZV9hbnl0aGluZyIpIG9yIHt9KS5nZXQoImJ5X2ZhbWlseSIpIG9yIFtdLAogICAgICAgICAgICB9LAogICAgICAgICAgICAia2FycGVzbG9wIjogbm9ybVsia2FycGVzbG9wIl0sCiAgICAgICAgICAgICJjb2RlbWV0cmljcyI6IG5vcm1bImNvZGVtZXRyaWNzIl0sCiAgICAgICAgICAgICJkZXRla3QiOiBub3JtWyJkZXRla3QiXSwKICAgICAgICAgICAgInByb3ZlIjogbm9ybVsicHJvdmUiXSwKICAgICAgICB9LAogICAgICAgICJnYXRlcyI6IGdhdGVzLAogICAgICAgICJ3ZWlnaHRzIjogd2VpZ2h0cywKICAgIH0KCgpkZWYgdG9fc2FyaWYodmVyZGljdDogZGljdCwgdGFyZ2V0OiBzdHIpIC0+IGRpY3Q6CiAgICAiIiJSZW5kZXIgYSB2ZXJkaWN0IGFzIFNBUklGIDIuMS4wIChnYXRlcyA9IGVycm9yLCB3ZWFrIGRpbXMgPSB3YXJuaW5nKS4iIiIKICAgIHJ1bGVzID0gW10KICAgIHJlc3VsdHMgPSBbXQogICAgc2VlbiA9IHNldCgpCgogICAgZGVmIGFkZF9ydWxlKHJ1bGVfaWQ6IHN0ciwgbmFtZTogc3RyLCB0ZXh0OiBzdHIpOgogICAgICAgIGlmIHJ1bGVfaWQgaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgc2Vlbi5hZGQocnVsZV9pZCkKICAgICAgICBydWxlcy5hcHBlbmQoewogICAgICAgICAgICAiaWQiOiBydWxlX2lkLAogICAgICAgICAgICAibmFtZSI6IG5hbWUsCiAgICAgICAgICAgICJzaG9ydERlc2NyaXB0aW9uIjogeyJ0ZXh0IjogdGV4dH0sCiAgICAgICAgICAgICJkZWZhdWx0Q29uZmlndXJhdGlvbiI6IHsibGV2ZWwiOiAiZXJyb3IifSwKICAgICAgICB9KQoKICAgIGZvciBnIGluIHZlcmRpY3QuZ2V0KCJnYXRlcyIpIG9yIFtdOgogICAgICAgIHNyYyA9IHN0cihnLmdldCgic291cmNlIikgb3IgImNvZGUtcmFkYXIiKQogICAgICAgIHJpZCA9IGYiY29kZS1yYWRhci9nYXRlL3tzcmN9IgogICAgICAgIGFkZF9ydWxlKHJpZCwgZiJnYXRlOntzcmN9IiwgZiJIYXJkIGdhdGUgZnJvbSB7c3JjfSIpCiAgICAgICAgcmVzdWx0cy5hcHBlbmQoewogICAgICAgICAgICAicnVsZUlkIjogcmlkLAogICAgICAgICAgICAibGV2ZWwiOiAiZXJyb3IiLAogICAgICAgICAgICAibWVzc2FnZSI6IHsidGV4dCI6IGYie3NyY306IHtnLmdldCgncmVhc29uJyl9In0sCiAgICAgICAgICAgICJsb2NhdGlvbnMiOiBbeyJwaHlzaWNhbExvY2F0aW9uIjogeyJhcnRpZmFjdExvY2F0aW9uIjogeyJ1cmkiOiB0YXJnZXR9fX1dLAogICAgICAgIH0pCgogICAgc2NvcmUgPSB2ZXJkaWN0LmdldCgic2NvcmUiKQogICAgc3RhdHVzID0gdmVyZGljdC5nZXQoInN0YXR1cyIpCiAgICBpZiB2ZXJkaWN0LmdldCgiZ2F0ZXMiKToKICAgICAgICBwYXNzCiAgICBlbGlmIHN0YXR1cyBpbiAoIkZBSUwiLCAiV0FSTiIpOgogICAgICAgIHJpZCA9ICJjb2RlLXJhZGFyL3Njb3JlL2xvdyIKICAgICAgICBhZGRfcnVsZShyaWQsICJsb3ctc2NvcmUiLCBmImNvZGUtcmFkYXIgc2NvcmUge3Njb3JlfSAoe3N0YXR1c30pIikKICAgICAgICByZXN1bHRzLmFwcGVuZCh7CiAgICAgICAgICAgICJydWxlSWQiOiByaWQsCiAgICAgICAgICAgICJsZXZlbCI6ICJlcnJvciIgaWYgc3RhdHVzID09ICJGQUlMIiBlbHNlICJ3YXJuaW5nIiwKICAgICAgICAgICAgIm1lc3NhZ2UiOiB7InRleHQiOiBmImNvZGUtcmFkYXIgc2NvcmU9e3Njb3JlfSBzdGF0dXM9e3N0YXR1c30gZmFtaWx5PXt2ZXJkaWN0LmdldCgnbGFuZ3VhZ2VfZmFtaWx5Jyl9In0sCiAgICAgICAgICAgICJsb2NhdGlvbnMiOiBbeyJwaHlzaWNhbExvY2F0aW9uIjogeyJhcnRpZmFjdExvY2F0aW9uIjogeyJ1cmkiOiB0YXJnZXR9fX1dLAogICAgICAgIH0pCgogICAgZm9yIG5hbWUsIGQgaW4gKHZlcmRpY3QuZ2V0KCJkaW1lbnNpb25zIikgb3Ige30pLml0ZW1zKCk6CiAgICAgICAgaCA9IGQuZ2V0KCJoZWFsdGgiKQogICAgICAgIGlmIGlzaW5zdGFuY2UoaCwgKGludCwgZmxvYXQpKSBhbmQgaCA8IDU1OgogICAgICAgICAgICByaWQgPSBmImNvZGUtcmFkYXIvZGltZW5zaW9uL3tuYW1lfSIKICAgICAgICAgICAgYWRkX3J1bGUocmlkLCBmImRpbTp7bmFtZX0iLCBmIntuYW1lfSBoZWFsdGggaXMgbG93IikKICAgICAgICAgICAgcmVzdWx0cy5hcHBlbmQoewogICAgICAgICAgICAgICAgInJ1bGVJZCI6IHJpZCwKICAgICAgICAgICAgICAgICJsZXZlbCI6ICJ3YXJuaW5nIiwKICAgICAgICAgICAgICAgICJtZXNzYWdlIjogeyJ0ZXh0IjogZiJ7bmFtZX06IGhlYWx0aD17aH0gcmF3PXtkLmdldCgncmF3Jyl9IGRpcmVjdGlvbj17ZC5nZXQoJ2RpcmVjdGlvbicpfSJ9LAogICAgICAgICAgICAgICAgImxvY2F0aW9ucyI6IFt7InBoeXNpY2FsTG9jYXRpb24iOiB7ImFydGlmYWN0TG9jYXRpb24iOiB7InVyaSI6IHRhcmdldH19fV0sCiAgICAgICAgICAgIH0pCgogICAgcmV0dXJuIHsKICAgICAgICAiJHNjaGVtYSI6ICJodHRwczovL2pzb24uc2NoZW1hc3RvcmUub3JnL3NhcmlmLTIuMS4wLmpzb24iLAogICAgICAgICJ2ZXJzaW9uIjogIjIuMS4wIiwKICAgICAgICAicnVucyI6IFt7CiAgICAgICAgICAgICJ0b29sIjogeyJkcml2ZXIiOiB7CiAgICAgICAgICAgICAgICAibmFtZSI6ICJjb2RlLXJhZGFyIiwKICAgICAgICAgICAgICAgICJpbmZvcm1hdGlvblVyaSI6ICJodHRwczovL2dpdGh1Yi5jb20vb3Blcml0L2NvZGUtcmFkYXIiLAogICAgICAgICAgICAgICAgInJ1bGVzIjogcnVsZXMsCiAgICAgICAgICAgIH19LAogICAgICAgICAgICAicmVzdWx0cyI6IHJlc3VsdHMsCiAgICAgICAgICAgICJwcm9wZXJ0aWVzIjogewogICAgICAgICAgICAgICAgInN0YXR1cyI6IHN0YXR1cywKICAgICAgICAgICAgICAgICJzY29yZSI6IHNjb3JlLAogICAgICAgICAgICAgICAgImJhc2Vfc2NvcmUiOiB2ZXJkaWN0LmdldCgiYmFzZV9zY29yZSIpLAogICAgICAgICAgICAgICAgImxhbmd1YWdlX2ZhbWlseSI6IHZlcmRpY3QuZ2V0KCJsYW5ndWFnZV9mYW1pbHkiKSwKICAgICAgICAgICAgICAgICJjb3ZlcmFnZSI6IHZlcmRpY3QuZ2V0KCJjb3ZlcmFnZSIpLAogICAgICAgICAgICB9LAogICAgICAgIH1dLAogICAgfQoKCmRlZiBkZWNpZGVfZXhpdCh2ZXJkaWN0OiBkaWN0LCBmYWlsX3VuZGVyOiBmbG9hdCB8IE5vbmUpIC0+IGludDoKICAgICIiIjAgPSBvaywgMSA9IHNjb3JlIGJlbG93IHRocmVzaG9sZCAvIEZBSUwsIDIgPSBoYXJkIGdhdGUgKEJMT0NLRUQpLiIiIgogICAgaWYgdmVyZGljdC5nZXQoImdhdGVzIik6CiAgICAgICAgcmV0dXJuIDIKICAgIHN0YXR1cyA9IHZlcmRpY3QuZ2V0KCJzdGF0dXMiKQogICAgc2NvcmUgPSB2ZXJkaWN0LmdldCgic2NvcmUiKQogICAgaWYgc3RhdHVzID09ICJGQUlMIjoKICAgICAgICByZXR1cm4gMQogICAgaWYgZmFpbF91bmRlciBpcyBub3QgTm9uZSBhbmQgaXNpbnN0YW5jZShzY29yZSwgKGludCwgZmxvYXQpKSBhbmQgc2NvcmUgPCBmYWlsX3VuZGVyOgogICAgICAgIHJldHVybiAxCiAgICBpZiBmYWlsX3VuZGVyIGlzIG5vdCBOb25lIGFuZCBzY29yZSBpcyBOb25lOgogICAgICAgIHJldHVybiAxCiAgICByZXR1cm4gMAoKZGVmIHNlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICAjIFdlaWdodHMgY2FsaWJyYXRlZCAyMDI2LTEyLTMxOiBhaV9zbG9wX2RldGVjdG9yIDAuNjAgLyBhaWxpbnRlciAwLjI1IC8KICAgICMgZml4bXlzbG9wIDAuMTUgKGRlZmF1bHQpLCBmaXhteXNsb3AgMS4wMCAobWFya3VwKS4gcmV2aGl2ZSBpcyBubyBsb25nZXIgYQogICAgIyB3ZWlnaHRlZCB0ZXJtIChuZXZlciBhdmFpbGFibGUgd2l0aG91dCBMTE1fQVBJX0tFWTsgZXZpZGVuY2Ugb25seSkuCgogICAgIyAxLiBEaXJlY3Rpb246IHNsb3A9OTAgYW5kIHJpc2s9OTAgYXJlIFdPUlNFLCBub3QgYmV0dGVyLgogICAgciA9IGFnZ3JlZ2F0ZSh7ImFpbGludGVyIjogeyJxdWFsaXR5X3Njb3JlIjogOTB9LAogICAgICAgICAgICAgICAgICAgImZpeG15c2xvcCI6IHsic2xvcF9zY29yZSI6IDkwfSwKICAgICAgICAgICAgICAgICAgICJyZXZoaXZlIjogeyJyaXNrX3Njb3JlIjogOTB9fSkKICAgIGFzc2VydCByWyJkaW1lbnNpb25zIl1bImZpeG15c2xvcCJdWyJoZWFsdGgiXSA9PSAxMC4wLCByCiAgICBhc3NlcnQgclsiZGltZW5zaW9ucyJdWyJyZXZoaXZlIl1bImhlYWx0aCJdID09IDEwLjAsIHIKICAgICMgMC4yNSo5MCArIDAuMTUqMTAgPSAyNC4wIG92ZXIgZGVuIDAuNDAgPSA2MC4wIChyZXZoaXZlIHVud2VpZ2h0ZWQpCiAgICBhc3NlcnQgclsic2NvcmUiXSA9PSA2MC4wIGFuZCByWyJzdGF0dXMiXSA9PSAiV0FSTiIsIHIKCiAgICAjIDIuIENsZWFuIHNsb3A9MCAvIHJpc2s9NSArIGhpZ2ggcXVhbGl0eSAtPiBoaWdoIHNjb3JlLgogICAgciA9IGFnZ3JlZ2F0ZSh7ImFpbGludGVyIjogeyJxdWFsaXR5X3Njb3JlIjogOTV9LAogICAgICAgICAgICAgICAgICAgImZpeG15c2xvcCI6IHsic2xvcF9zY29yZSI6IDB9LAogICAgICAgICAgICAgICAgICAgInJldmhpdmUiOiB7InJpc2tfc2NvcmUiOiA1fX0pCiAgICAjIDAuMjUqOTUgKyAwLjE1KjEwMCA9IDIzLjc1ICsgMTUgPSAzOC43NSBvdmVyIDAuNDAgPSA5Ni44NzUKICAgIGFzc2VydCByWyJzY29yZSJdID09IDk2Ljg4LCByCiAgICBhc3NlcnQgclsic3RhdHVzIl0gPT0gIlBBU1MiLCByCgogICAgIyAzLiBIYXJkIGdhdGUgYmVhdHMgaGlnaCBBSSBzY29yZXMgKG5vdCBkaWx1dGVkKS4KICAgIHIgPSBhZ2dyZWdhdGUoeyJhaWxpbnRlciI6IHsicXVhbGl0eV9zY29yZSI6IDk5fSwKICAgICAgICAgICAgICAgICAgICJmaXhteXNsb3AiOiB7InNsb3Bfc2NvcmUiOiAwfSwKICAgICAgICAgICAgICAgICAgICJyZXZoaXZlIjogeyJyaXNrX3Njb3JlIjogMH0sCiAgICAgICAgICAgICAgICAgICAicmlnb3VyIjogeyJ2ZXJkaWN0IjogIkZBSUwifX0pCiAgICBhc3NlcnQgclsic3RhdHVzIl0gPT0gIkJMT0NLRUQiIGFuZCByWyJzY29yZSJdIGlzIE5vbmUsIHIKCiAgICAjIDQuIExlYWtlZCBzZWNyZXQgZ2F0ZS4KICAgIHIgPSBhZ2dyZWdhdGUoeyJhaWxpbnRlciI6IHsicXVhbGl0eV9zY29yZSI6IDkwLCAic2VjcmV0c19mb3VuZCI6IDJ9fSkKICAgIGFzc2VydCByWyJzdGF0dXMiXSA9PSAiQkxPQ0tFRCIsIHIKCiAgICAjIDUuIEhUTUw6IEFJTElOVEVSIE4vQSAtPiB3ZWlnaHRzIHJlLW5vcm1hbGl6ZWQsIG5vdCAwLgogICAgciA9IGFnZ3JlZ2F0ZSh7ImFpbGludGVyIjogeyJxdWFsaXR5X3Njb3JlIjogTm9uZX0sCiAgICAgICAgICAgICAgICAgICAiZml4bXlzbG9wIjogeyJzbG9wX3Njb3JlIjogMTB9LAogICAgICAgICAgICAgICAgICAgInJldmhpdmUiOiB7InJpc2tfc2NvcmUiOiAyMH19LCBsYW5nPSJwYWdlLmh0bWwiKQogICAgYXNzZXJ0IHJbImxhbmd1YWdlX2ZhbWlseSJdID09ICJtYXJrdXAiIGFuZCByWyJjb3ZlcmFnZSJdID09IDEuMCwgcgogICAgIyBtYXJrdXAgPSBmaXhteXNsb3AgMS4wMCAtPiBoZWFsdGggOTAKICAgIGFzc2VydCByWyJzY29yZSJdID09IDkwLjAsIHIKCiAgICAjIDViLiBhaV9zbG9wX2RldGVjdG9yIGNhcnJpZXMgdGhlIGNhbGlicmF0ZWQgd2VpZ2h0IHdoZW4gYXZhaWxhYmxlLgogICAgciA9IGFnZ3JlZ2F0ZSh7ImFpbGludGVyIjogeyJxdWFsaXR5X3Njb3JlIjogMTAwfSwKICAgICAgICAgICAgICAgICAgICJmaXhteXNsb3AiOiB7InNsb3Bfc2NvcmUiOiAwfSwKICAgICAgICAgICAgICAgICAgICJhaV9zbG9wX2RldGVjdG9yIjogeyJhdmFpbGFibGUiOiBUcnVlLCAiZGVmaWNpdF9zY29yZSI6IDUwfX0pCiAgICAjIDAuNjAqNTAgKyAwLjI1KjEwMCArIDAuMTUqMTAwID0gMzAgKyAyNSArIDE1ID0gNzAuMCwgY292ZXJhZ2UgMS4wCiAgICBhc3NlcnQgclsic2NvcmUiXSA9PSA3MC4wIGFuZCByWyJjb3ZlcmFnZSJdID09IDEuMCwgcgogICAgYXNzZXJ0IHJbInN0YXR1cyJdID09ICJXQVJOIiwgcgoKICAgICMgNi4gTGluZSBpc3N1ZXMgZGVkdWN0IHNvZnRseTsgY3JpdGljYWwraGFyZF9nYXRlIGJsb2Nrcy4KICAgIHIgPSBhZ2dyZWdhdGUoeyJhaWxpbnRlciI6IHsicXVhbGl0eV9zY29yZSI6IDkwfSwKICAgICAgICAgICAgICAgICAgICJpc3N1ZXMiOiBbeyJzZXZlcml0eSI6ICJoaWdoIn0sIHsic2V2ZXJpdHkiOiAibWVkaXVtIn1dfSkKICAgICMgb25seSBhaWxpbnRlciBpcyBwcmVzZW50IC0+IHdlaWdodCByZS1ub3JtYWxpemVzIHRvIGl0LCBiYXNlPTkwLCA5MC01LjU9ODQuNQogICAgYXNzZXJ0IHJbImlzc3VlX3BlbmFsdHkiXSA9PSA1LjUgYW5kIHJbInNjb3JlIl0gPT0gODQuNSwgcgogICAgYXNzZXJ0IHJbImNvdmVyYWdlIl0gPT0gMC4yNSwgciAgIyBhaWxpbnRlciBpcyAwLjI1IG9mIHRoZSBjYWxpYnJhdGVkIHRhYmxlCiAgICByID0gYWdncmVnYXRlKHsiYWlsaW50ZXIiOiB7InF1YWxpdHlfc2NvcmUiOiA5MH0sCiAgICAgICAgICAgICAgICAgICAiaXNzdWVzIjogW3sic2V2ZXJpdHkiOiAiY3JpdGljYWwiLCAiaGFyZF9nYXRlIjogVHJ1ZX1dfSkKICAgIGFzc2VydCByWyJzdGF0dXMiXSA9PSAiQkxPQ0tFRCIsIHIKCiAgICAjIDcuIENJIGV4aXQgY29kZXM6IEJMT0NLRUQ9MiwgYmVsb3cgdGhyZXNob2xkPTEsIG9rPTAuCiAgICBhc3NlcnQgZGVjaWRlX2V4aXQoeyJnYXRlcyI6IFt7InNvdXJjZSI6ICJ4In1dLCAic3RhdHVzIjogIkJMT0NLRUQiLCAic2NvcmUiOiBOb25lfSwgNTApID09IDIKICAgIGFzc2VydCBkZWNpZGVfZXhpdCh7ImdhdGVzIjogW10sICJzdGF0dXMiOiAiUEFTUyIsICJzY29yZSI6IDkxLjV9LCA5NSkgPT0gMQogICAgYXNzZXJ0IGRlY2lkZV9leGl0KHsiZ2F0ZXMiOiBbXSwgInN0YXR1cyI6ICJQQVNTIiwgInNjb3JlIjogOTEuNX0sIDgwKSA9PSAwCgogICAgcHJpbnQoInNlbGYtdGVzdDogNy83IHBhc3NlZCIpCgoKZGVmIG1haW4oKSAtPiBpbnQ6CiAgICBwID0gYXJncGFyc2UuQXJndW1lbnRQYXJzZXIoZGVzY3JpcHRpb249ImNvZGUtcmFkYXIgYWdncmVnYXRlIHNjb3JlciIpCiAgICBwLmFkZF9hcmd1bWVudCgiLS1pbnB1dCIsIGhlbHA9ImNvbGxlY3RlZCBKU09OIHBhdGggKG9yICctJyBmb3Igc3RkaW4pIikKICAgIHAuYWRkX2FyZ3VtZW50KCItLWxhbmciLCBkZWZhdWx0PSJkZWZhdWx0IiwgaGVscD0iZmlsZSBwYXRoIG9yIGV4dGVuc2lvbiBmb3IgbGFuZ3VhZ2Ugcm91dGluZyIpCiAgICBwLmFkZF9hcmd1bWVudCgiLS1zZWxmLXRlc3QiLCBhY3Rpb249InN0b3JlX3RydWUiKQogICAgcC5hZGRfYXJndW1lbnQoIi0tZmFpbC11bmRlciIsIHR5cGU9ZmxvYXQsIGRlZmF1bHQ9Tm9uZSwKICAgICAgICAgICAgICAgICAgIGhlbHA9ImV4aXQgMSB3aGVuIHNjb3JlIDwgTiAoQkxPQ0tFRCBhbHdheXMgZXhpdHMgMikiKQogICAgcC5hZGRfYXJndW1lbnQoIi0tc2FyaWYiLCBoZWxwPSJ3cml0ZSBTQVJJRiAyLjEuMCB0byB0aGlzIHBhdGgiKQogICAgcC5hZGRfYXJndW1lbnQoIi0tdGFyZ2V0IiwgZGVmYXVsdD0iIiwgaGVscD0idGFyZ2V0IHBhdGggZm9yIFNBUklGIGxvY2F0aW9ucyAob3B0aW9uYWwpIikKICAgIHAuYWRkX2FyZ3VtZW50KCItLXF1aWV0IiwgYWN0aW9uPSJzdG9yZV90cnVlIiwgaGVscD0icHJpbnQgb25seSB0aGUgZXhpdC1jb2RlIHN1bW1hcnkiKQogICAgYXJncyA9IHAucGFyc2VfYXJncygpCiAgICBpZiBhcmdzLnNlbGZfdGVzdDoKICAgICAgICBzZWxmX3Rlc3QoKQogICAgICAgIHJldHVybiAwCiAgICBpZiBub3QgYXJncy5pbnB1dDoKICAgICAgICBwLmVycm9yKCItLWlucHV0IGlzIHJlcXVpcmVkIHVubGVzcyAtLXNlbGYtdGVzdCIpCiAgICB0ZXh0ID0gc3lzLnN0ZGluLnJlYWQoKSBpZiBhcmdzLmlucHV0ID09ICItIiBlbHNlIFBhdGgoYXJncy5pbnB1dCkucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpCiAgICByYXcgPSBqc29uLmxvYWRzKHRleHQpCiAgICB2ZXJkaWN0ID0gYWdncmVnYXRlKHJhdywgYXJncy5sYW5nKQogICAgaWYgYXJncy5zYXJpZjoKICAgICAgICB0YXJnZXQgPSBhcmdzLnRhcmdldCBvciByYXcuZ2V0KCJ0YXJnZXQiKSBvciBhcmdzLmxhbmcKICAgICAgICBQYXRoKGFyZ3Muc2FyaWYpLndyaXRlX3RleHQoCiAgICAgICAgICAgIGpzb24uZHVtcHModG9fc2FyaWYodmVyZGljdCwgdGFyZ2V0KSwgZW5zdXJlX2FzY2lpPUZhbHNlLCBpbmRlbnQ9MiksIGVuY29kaW5nPSJ1dGYtOCIpCiAgICBpZiBhcmdzLnF1aWV0OgogICAgICAgIHN1bW1hcnkgPSB7InN0YXR1cyI6IHZlcmRpY3RbInN0YXR1cyJdLCAic2NvcmUiOiB2ZXJkaWN0WyJzY29yZSJdLAogICAgICAgICAgICAgICAgICAgImdhdGVzIjogdmVyZGljdFsiZ2F0ZXMiXSwgImV4aXQiOiBkZWNpZGVfZXhpdCh2ZXJkaWN0LCBhcmdzLmZhaWxfdW5kZXIpfQogICAgICAgIHByaW50KGpzb24uZHVtcHMoc3VtbWFyeSwgZW5zdXJlX2FzY2lpPUZhbHNlKSkKICAgIGVsc2U6CiAgICAgICAgcHJpbnQoanNvbi5kdW1wcyh2ZXJkaWN0LCBlbnN1cmVfYXNjaWk9RmFsc2UsIGluZGVudD0yKSkKICAgIHJldHVybiBkZWNpZGVfZXhpdCh2ZXJkaWN0LCBhcmdzLmZhaWxfdW5kZXIpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIHJhaXNlIFN5c3RlbUV4aXQobWFpbigpKQo=
+#!/usr/bin/env python3
+"""code-radar: normalize + aggregate multi-tool code scores.
+
+Single source of truth for score direction, gate override and language routing.
+Reads one collected JSON (see collect.py) and emits one verdict JSON.
+
+Score direction (verified by running the binaries on 2026-12-29):
+  AILINTER     : 0-100 quality, higher is BETTER        -> use as-is
+  FixMySlop    : 0-100 slop,    higher is WORSE (0=clean)-> 100 - score
+  RevHive      : 0-100 risk,    higher is WORSE (0=safe) -> 100 - score
+  Rigour       : PASS/FAIL/ERROR gate, NOT a weighted term -> override
+  OpenCodeReview: line issues, no total score           -> severity deduction
+
+Stdlib only. `python3 code_radar.py --self-test` runs 6 checks.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+# Weight table by language family. Missing / N/A dimensions re-normalize so that
+# an absent score never silently becomes a 0.
+# Calibrated 2026-12-31 on a 24-file planted-defect corpus
+# (calibrate/corpus: 4 tiers x 6 variants, tier = defect load).
+#   Spearman rho vs tier   ai_slop_detector -1.00, ailinter -0.95,
+#                          fixmyslop -0.95, codelens -0.95, jscpd -0.80
+#   Under the old 0.40/0.35/0.25 table tier0 and tier1 both scored 100.0
+#   (no separation). Adding ai_slop_detector makes the 4 tiers monotone
+#   (100 / 88 / 74 / 30 at 0.25/0.15/0.60) with gap0-3 = 70.0.
+# revhive stays declared at 0.35 weight but is unavailable without an
+# LLM_API_KEY, so its weight re-normalizes away (coverage drops to 0.65).
+WEIGHTS = {
+    "default": {"ai_slop_detector": 0.60, "ailinter": 0.25, "fixmyslop": 0.15},
+    "markup":  {"fixmyslop": 1.00},
+}
+# Dimensions that are reported but never enter the weighted score (they are
+# gates or evidence only). Kept here so aggregate() can renormalize cleanly.
+WEIGHTED_DIMS = ("ailinter", "fixmyslop", "revhive", "ai_slop_detector")
+MARKUP_EXT = {".html", ".htm", ".css", ".scss", ".sass", ".less", ".vue", ".svelte", ".astro"}
+
+SEVERITY_DEDUCTION = {"critical": 8.0, "high": 4.0, "medium": 1.5, "low": 0.4, "info": 0.0}
+HARD_SEVERITIES = {"critical"}
+
+
+def clamp(v: float) -> float:
+    return max(0.0, min(100.0, v))
+
+
+def normalize(raw: dict) -> dict:
+    """Convert each collector's native score into health semantics (higher=better).
+
+    Missing or explicitly N/A dimensions return available=False, never 0.
+    """
+    out = {}
+    a = raw.get("ailinter") or {}
+    q = a.get("quality_score")
+    out["ailinter"] = {
+        "available": isinstance(q, (int, float)),
+        "health": clamp(float(q)) if isinstance(q, (int, float)) else None,
+        "raw": q,
+        "direction": "higher_better",
+    }
+
+    f = raw.get("fixmyslop") or {}
+    s = f.get("slop_score")
+    out["fixmyslop"] = {
+        "available": isinstance(s, (int, float)),
+        "health": clamp(100.0 - float(s)) if isinstance(s, (int, float)) else None,
+        "raw": s,
+        "direction": "lower_better_inverted",
+    }
+
+    r = raw.get("revhive") or {}
+    risk = r.get("risk_score")
+    out["revhive"] = {
+        "available": isinstance(risk, (int, float)),
+        "health": clamp(100.0 - float(risk)) if isinstance(risk, (int, float)) else None,
+        "raw": risk,
+        "direction": "lower_better_inverted",
+    }
+
+    g = raw.get("rigour") or {}
+    verdict = g.get("verdict")
+    out["rigour"] = {
+        "available": isinstance(verdict, str),
+        "verdict": verdict.upper() if isinstance(verdict, str) else None,
+    }
+
+    # Extra dimensions: reported for evidence, NOT double-counted with existing
+    # weighted buckets (AILINTER + codelens are both composite health scores;
+    # FixMySlop + ai-slop-detector are both slop scores).
+    a = raw.get("ai_slop_detector") or {}
+    d = a.get("deficit_score")
+    out["ai_slop_detector"] = {
+        "available": a.get("available") is True and isinstance(d, (int, float)),
+        "health": clamp(100.0 - float(d)) if isinstance(d, (int, float)) else None,
+        "raw": d,
+        "direction": "lower_better_inverted",
+        "status": a.get("status") or a.get("overall_status"),
+    }
+    c = raw.get("codelens") or {}
+    h = c.get("health_score")
+    out["codelens"] = {
+        "available": c.get("available") is True and isinstance(h, (int, float)),
+        "health": clamp(float(h)) if isinstance(h, (int, float)) else None,
+        "raw": h,
+        "direction": "higher_better",
+        "grade": c.get("grade"),
+        "confidence": c.get("confidence"),
+    }
+    j = raw.get("jscpd") or {}
+    p = j.get("duplication_percentage")
+    out["jscpd"] = {
+        "available": j.get("available") is True and isinstance(p, (int, float)),
+        "health": clamp(100.0 - float(p)) if isinstance(p, (int, float)) else None,
+        "raw": p,
+        "direction": "lower_better_inverted",
+        "clones": j.get("clones"),
+        "duplicated_lines": j.get("duplicated_lines"),
+        "lines": j.get("lines"),
+    }
+    k = raw.get("karpeslop") or {}
+    si = k.get("slop_index_total")
+    out["karpeslop"] = {
+        "available": k.get("available") is True and isinstance(si, (int, float)),
+        "health": clamp(100.0 - float(si)) if isinstance(si, (int, float)) else None,
+        "raw": si,
+        "direction": "lower_better_inverted",
+        "axes": k.get("axes") or {},
+    }
+    cm = raw.get("codemetrics") or {}
+    out["codemetrics"] = {
+        "available": cm.get("available") is True,
+        "functions": cm.get("functions") or 0,
+        "max_cognitive": cm.get("max_cognitive"),
+        "max_cyclomatic": cm.get("max_cyclomatic"),
+        "avg_cognitive": cm.get("avg_cognitive"),
+        "high_complexity_count": len(cm.get("high_complexity_functions") or []),
+    }
+    dk = raw.get("detekt") or {}
+    out["detekt"] = {
+        "available": dk.get("available") is True,
+        "findings_count": dk.get("findings_count") or 0,
+        "by_severity": dk.get("by_severity") or {},
+        "rules": (dk.get("rules") or [])[:20],
+    }
+    pv = raw.get("prove") or {}
+    out["prove"] = {
+        "available": pv.get("available") is True,
+        "acceptance": pv.get("acceptance"),
+        "counts": pv.get("counts") or {},
+        "new_findings": pv.get("new_findings"),
+        "rejected": pv.get("rejected") or [],
+    }
+    return out
+
+
+def collect_gates(raw: dict, norm: dict) -> list[dict]:
+    """Hard gates are non-overridable; AI scores cannot dilute them."""
+    gates = []
+    if norm["rigour"]["verdict"] == "FAIL":
+        gates.append({"source": "rigour", "reason": "rigour verdict=FAIL"})
+    if norm["rigour"]["verdict"] == "ERROR":
+        gates.append({"source": "rigour", "reason": "rigour verdict=ERROR (never a pass)"})
+    a = raw.get("ailinter") or {}
+    if a.get("secrets_found", 0) > 0:
+        gates.append({"source": "ailinter", "reason": f"secrets_found={a['secrets_found']}"})
+    if a.get("critical_vulns", 0) > 0:
+        gates.append({"source": "ailinter", "reason": f"critical_vulns={a['critical_vulns']}"})
+    f = raw.get("fixmyslop") or {}
+    if f.get("fail_on_hit") is True:
+        gates.append({"source": "fixmyslop", "reason": "severity >= fail_on threshold"})
+    sa = raw.get("safe_anything") or {}
+    if sa.get("available") is True:
+        sev = sa.get("by_severity") or {}
+        high = int(sev.get("high", 0) or 0)
+        crit = int(sev.get("critical", 0) or 0)
+        if high + crit > 0:
+            gates.append({"source": "safe_anything", "reason": f"high+={high}, critical={crit}"})
+    dk = raw.get("detekt") or {}
+    dsev = dk.get("by_severity") or {}
+    dh = int(dsev.get("error", 0) or 0)
+    dw = int(dsev.get("warning", 0) or 0)
+    if dh > 0 or dw >= 5:
+        gates.append({"source": "detekt", "reason": f"error={dh}, warning={dw}"})
+    pv = raw.get("prove") or {}
+    if pv.get("available") is True and pv.get("acceptance") == "HOLD":
+        counts = pv.get("counts") or {}
+        reason = ", ".join(f"{k}={v}" for k, v in counts.items()) or "unverified fix"
+        gates.append({"source": "prove", "reason": f"acceptance=HOLD ({reason})"})
+    return gates
+
+
+def deduce_issues(issues: list[dict]) -> tuple[float, bool]:
+    """Convert line-level findings (OpenCodeReview etc.) into a soft deduction."""
+    penalty = 0.0
+    has_hard = False
+    for it in issues:
+        sev = str(it.get("severity", "info")).lower()
+        penalty += SEVERITY_DEDUCTION.get(sev, 0.0)
+        if sev in HARD_SEVERITIES and it.get("hard_gate") is True:
+            has_hard = True
+    return penalty, has_hard
+
+
+def aggregate(raw: dict, lang: str = "default") -> dict:
+    norm = normalize(raw)
+    ext = Path(lang).suffix.lower() if "." in lang else ""
+    family = "markup" if ext in MARKUP_EXT else "default"
+    weights = WEIGHTS[family]
+
+    num = 0.0
+    den = 0.0
+    for name, w in weights.items():
+        d = norm.get(name) or {}
+        if d.get("available") and w > 0 and isinstance(d.get("health"), (int, float)):
+            num += d["health"] * w
+            den += w
+
+    base_score = round(num / den, 2) if den > 0 else None
+    penalty, issue_hard = deduce_issues(raw.get("issues") or [])
+    final_score = round(clamp(base_score - penalty), 2) if base_score is not None else None
+
+    gates = collect_gates(raw, norm)
+    if issue_hard:
+        gates.append({"source": "issues", "reason": "critical issue marked hard_gate"})
+
+    status = "BLOCKED" if gates else (
+        "PASS" if final_score is not None and final_score >= 75 else
+        "WARN" if final_score is not None and final_score >= 55 else "FAIL"
+    )
+
+    return {
+        "status": status,
+        "score": None if gates else final_score,
+        "base_score": base_score,
+        "issue_penalty": round(penalty, 2),
+        "language_family": family,
+        "coverage": round(den, 2),
+        "dimensions": norm,
+        "extra_dimensions": {
+            "ai_slop_detector": norm["ai_slop_detector"],
+            "codelens": norm["codelens"],
+            "jscpd": norm["jscpd"],
+            "safety": {
+                "available": (raw.get("safe_anything") or {}).get("available") is True,
+                "findings_count": (raw.get("safe_anything") or {}).get("findings_count") or 0,
+                "by_severity": (raw.get("safe_anything") or {}).get("by_severity") or {},
+                "by_family": (raw.get("safe_anything") or {}).get("by_family") or [],
+            },
+            "karpeslop": norm["karpeslop"],
+            "codemetrics": norm["codemetrics"],
+            "detekt": norm["detekt"],
+            "prove": norm["prove"],
+        },
+        "gates": gates,
+        "weights": weights,
+    }
+
+
+def to_sarif(verdict: dict, target: str) -> dict:
+    """Render a verdict as SARIF 2.1.0 (gates = error, weak dims = warning)."""
+    rules = []
+    results = []
+    seen = set()
+
+    def add_rule(rule_id: str, name: str, text: str):
+        if rule_id in seen:
+            return
+        seen.add(rule_id)
+        rules.append({
+            "id": rule_id,
+            "name": name,
+            "shortDescription": {"text": text},
+            "defaultConfiguration": {"level": "error"},
+        })
+
+    for g in verdict.get("gates") or []:
+        src = str(g.get("source") or "code-radar")
+        rid = f"code-radar/gate/{src}"
+        add_rule(rid, f"gate:{src}", f"Hard gate from {src}")
+        results.append({
+            "ruleId": rid,
+            "level": "error",
+            "message": {"text": f"{src}: {g.get('reason')}"},
+            "locations": [{"physicalLocation": {"artifactLocation": {"uri": target}}}],
+        })
+
+    score = verdict.get("score")
+    status = verdict.get("status")
+    if verdict.get("gates"):
+        pass
+    elif status in ("FAIL", "WARN"):
+        rid = "code-radar/score/low"
+        add_rule(rid, "low-score", f"code-radar score {score} ({status})")
+        results.append({
+            "ruleId": rid,
+            "level": "error" if status == "FAIL" else "warning",
+            "message": {"text": f"code-radar score={score} status={status} family={verdict.get('language_family')}"},
+            "locations": [{"physicalLocation": {"artifactLocation": {"uri": target}}}],
+        })
+
+    for name, d in (verdict.get("dimensions") or {}).items():
+        h = d.get("health")
+        if isinstance(h, (int, float)) and h < 55:
+            rid = f"code-radar/dimension/{name}"
+            add_rule(rid, f"dim:{name}", f"{name} health is low")
+            results.append({
+                "ruleId": rid,
+                "level": "warning",
+                "message": {"text": f"{name}: health={h} raw={d.get('raw')} direction={d.get('direction')}"},
+                "locations": [{"physicalLocation": {"artifactLocation": {"uri": target}}}],
+            })
+
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "code-radar",
+                "informationUri": "https://github.com/operit/code-radar",
+                "rules": rules,
+            }},
+            "results": results,
+            "properties": {
+                "status": status,
+                "score": score,
+                "base_score": verdict.get("base_score"),
+                "language_family": verdict.get("language_family"),
+                "coverage": verdict.get("coverage"),
+            },
+        }],
+    }
+
+
+def decide_exit(verdict: dict, fail_under: float | None) -> int:
+    """0 = ok, 1 = score below threshold / FAIL, 2 = hard gate (BLOCKED)."""
+    if verdict.get("gates"):
+        return 2
+    status = verdict.get("status")
+    score = verdict.get("score")
+    if status == "FAIL":
+        return 1
+    if fail_under is not None and isinstance(score, (int, float)) and score < fail_under:
+        return 1
+    if fail_under is not None and score is None:
+        return 1
+    return 0
+
+def self_test() -> None:
+    # Weights calibrated 2026-12-31: ai_slop_detector 0.60 / ailinter 0.25 /
+    # fixmyslop 0.15 (default), fixmyslop 1.00 (markup). revhive is no longer a
+    # weighted term (never available without LLM_API_KEY; evidence only).
+
+    # 1. Direction: slop=90 and risk=90 are WORSE, not better.
+    r = aggregate({"ailinter": {"quality_score": 90},
+                   "fixmyslop": {"slop_score": 90},
+                   "revhive": {"risk_score": 90}})
+    assert r["dimensions"]["fixmyslop"]["health"] == 10.0, r
+    assert r["dimensions"]["revhive"]["health"] == 10.0, r
+    # 0.25*90 + 0.15*10 = 24.0 over den 0.40 = 60.0 (revhive unweighted)
+    assert r["score"] == 60.0 and r["status"] == "WARN", r
+
+    # 2. Clean slop=0 / risk=5 + high quality -> high score.
+    r = aggregate({"ailinter": {"quality_score": 95},
+                   "fixmyslop": {"slop_score": 0},
+                   "revhive": {"risk_score": 5}})
+    # 0.25*95 + 0.15*100 = 23.75 + 15 = 38.75 over 0.40 = 96.875
+    assert r["score"] == 96.88, r
+    assert r["status"] == "PASS", r
+
+    # 3. Hard gate beats high AI scores (not diluted).
+    r = aggregate({"ailinter": {"quality_score": 99},
+                   "fixmyslop": {"slop_score": 0},
+                   "revhive": {"risk_score": 0},
+                   "rigour": {"verdict": "FAIL"}})
+    assert r["status"] == "BLOCKED" and r["score"] is None, r
+
+    # 4. Leaked secret gate.
+    r = aggregate({"ailinter": {"quality_score": 90, "secrets_found": 2}})
+    assert r["status"] == "BLOCKED", r
+
+    # 5. HTML: AILINTER N/A -> weights re-normalized, not 0.
+    r = aggregate({"ailinter": {"quality_score": None},
+                   "fixmyslop": {"slop_score": 10},
+                   "revhive": {"risk_score": 20}}, lang="page.html")
+    assert r["language_family"] == "markup" and r["coverage"] == 1.0, r
+    # markup = fixmyslop 1.00 -> health 90
+    assert r["score"] == 90.0, r
+
+    # 5b. ai_slop_detector carries the calibrated weight when available.
+    r = aggregate({"ailinter": {"quality_score": 100},
+                   "fixmyslop": {"slop_score": 0},
+                   "ai_slop_detector": {"available": True, "deficit_score": 50}})
+    # 0.60*50 + 0.25*100 + 0.15*100 = 30 + 25 + 15 = 70.0, coverage 1.0
+    assert r["score"] == 70.0 and r["coverage"] == 1.0, r
+    assert r["status"] == "WARN", r
+
+    # 6. Line issues deduct softly; critical+hard_gate blocks.
+    r = aggregate({"ailinter": {"quality_score": 90},
+                   "issues": [{"severity": "high"}, {"severity": "medium"}]})
+    # only ailinter is present -> weight re-normalizes to it, base=90, 90-5.5=84.5
+    assert r["issue_penalty"] == 5.5 and r["score"] == 84.5, r
+    assert r["coverage"] == 0.25, r  # ailinter is 0.25 of the calibrated table
+    r = aggregate({"ailinter": {"quality_score": 90},
+                   "issues": [{"severity": "critical", "hard_gate": True}]})
+    assert r["status"] == "BLOCKED", r
+
+    # 7. CI exit codes: BLOCKED=2, below threshold=1, ok=0.
+    assert decide_exit({"gates": [{"source": "x"}], "status": "BLOCKED", "score": None}, 50) == 2
+    assert decide_exit({"gates": [], "status": "PASS", "score": 91.5}, 95) == 1
+    assert decide_exit({"gates": [], "status": "PASS", "score": 91.5}, 80) == 0
+
+    print("self-test: 7/7 passed")
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description="code-radar aggregate scorer")
+    p.add_argument("--input", help="collected JSON path (or '-' for stdin)")
+    p.add_argument("--lang", default="default", help="file path or extension for language routing")
+    p.add_argument("--self-test", action="store_true")
+    p.add_argument("--fail-under", type=float, default=None,
+                   help="exit 1 when score < N (BLOCKED always exits 2)")
+    p.add_argument("--sarif", help="write SARIF 2.1.0 to this path")
+    p.add_argument("--target", default="", help="target path for SARIF locations (optional)")
+    p.add_argument("--quiet", action="store_true", help="print only the exit-code summary")
+    args = p.parse_args()
+    if args.self_test:
+        self_test()
+        return 0
+    if not args.input:
+        p.error("--input is required unless --self-test")
+    text = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
+    raw = json.loads(text)
+    verdict = aggregate(raw, args.lang)
+    if args.sarif:
+        target = args.target or raw.get("target") or args.lang
+        Path(args.sarif).write_text(
+            json.dumps(to_sarif(verdict, target), ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.quiet:
+        summary = {"status": verdict["status"], "score": verdict["score"],
+                   "gates": verdict["gates"], "exit": decide_exit(verdict, args.fail_under)}
+        print(json.dumps(summary, ensure_ascii=False))
+    else:
+        print(json.dumps(verdict, ensure_ascii=False, indent=2))
+    return decide_exit(verdict, args.fail_under)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

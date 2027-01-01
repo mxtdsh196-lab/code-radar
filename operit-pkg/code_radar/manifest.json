@@ -1,1 +1,37 @@
-ewogICJzY2hlbWFfdmVyc2lvbiI6IDEsCiAgInRvb2xwa2dfaWQiOiAiY29tLm9wZXJpdC5jb2RlX3JhZGFyIiwKICAidmVyc2lvbiI6ICIxLjkuMCIsCiAgImFwaV92ZXJzaW9uIjogIjIuMC4xIiwKICAiYXV0aG9yIjogWwogICAgIm14dGRzaDE5Ni1sYWIiCiAgXSwKICAibWFpbiI6ICJkaXN0L21haW4uanMiLAogICJkaXNwbGF5X25hbWUiOiB7CiAgICAiemgiOiAiQUkg5Luj56CB6K+E5YiG6Zu36L6+IiwKICAgICJlbiI6ICJDb2RlIFJhZGFyIgogIH0sCiAgImRlc2NyaXB0aW9uIjogewogICAgInpoIjogIuS7o+eggeWGmeWujOiHquWKqOaJk+WIhu+8mjEzIOS4qumHh+mbhuWZqO+8iEFJTElOVEVSIC8gRml4TXlTbG9wIC8gYWlfc2xvcF9kZXRlY3RvciAvIGNvZGVsZW5zIC8ganNjcGQgLyBzYWZlLWFueXRoaW5nIC8gZGV0ZWt0IOetie+8ieW9kuS4gOWMluWKoOadg++8jOehrOmXqOemgeS4gOelqOWQpuWGs+OAguaUueaWh+S7tuWQjuS4i+S4gOi9ruiHquWKqOaPkOekuu+8jOS5n+WPr+S7peW9k+W3peWFt+S4u+WKqOiwg+eUqOOAgue7meWHuiBQQVNTL1dBUk4vRkFJTC9CTE9DS0VE44CBMC0xMDAg5YGl5bq35YiG44CB6YCQ57u05bqm5piO57uG5LiO6Zeo56aB44CCIiwKICAgICJlbiI6ICJTY29yZXMgY29kZSBhZnRlciBpdCBpcyB3cml0dGVuOiAxMyBjb2xsZWN0b3JzIChBSUxJTlRFUiAvIEZpeE15U2xvcCAvIGFpX3Nsb3BfZGV0ZWN0b3IgLyBjb2RlbGVucyAvIGpzY3BkIC8gc2FmZS1hbnl0aGluZyAvIGRldGVrdCAuLi4pIG5vcm1hbGl6ZWQgYW5kIHdlaWdodGVkLCB3aXRoIGhhcmQgZ2F0ZXMgdGhhdCBvdmVycmlkZSBhbnkgc2NvcmUuIEFwcGVuZHMgYSBoaW50IGFmdGVyIGZpbGUgZWRpdHMgYW5kIGV4cG9zZXMgYSBzY29yaW5nIHRvb2wuIFJldHVybnMgUEFTUy9XQVJOL0ZBSUwvQkxPQ0tFRCwgYSAwLTEwMCBoZWFsdGggc2NvcmUsIHBlci1kaW1lbnNpb24gZGV0YWlsIGFuZCBnYXRlcy4iCiAgfSwKICAiZW5hYmxlZF9ieV9kZWZhdWx0IjogdHJ1ZSwKICAic3VicGFja2FnZXMiOiBbCiAgICB7CiAgICAgICJpZCI6ICJjb2RlX3JhZGFyX3Njb3JlIiwKICAgICAgImVudHJ5IjogImRpc3QvcGFja2FnZXMvY29kZV9yYWRhcl9zY29yZS5qcyIKICAgIH0KICBdLAogICJyZXNvdXJjZXMiOiBbCiAgICB7CiAgICAgICJrZXkiOiAiY29sbGVjdF9weSIsCiAgICAgICJwYXRoIjogInJlc291cmNlcy9jb2xsZWN0LnB5IiwKICAgICAgIm1pbWUiOiAidGV4dC94LXB5dGhvbiIKICAgIH0sCiAgICB7CiAgICAgICJrZXkiOiAiY29kZV9yYWRhcl9weSIsCiAgICAgICJwYXRoIjogInJlc291cmNlcy9jb2RlX3JhZGFyLnB5IiwKICAgICAgIm1pbWUiOiAidGV4dC94LXB5dGhvbiIKICAgIH0KICBdCn0K
+{
+  "schema_version": 1,
+  "toolpkg_id": "com.operit.code_radar",
+  "version": "1.9.0",
+  "api_version": "2.0.1",
+  "author": [
+    "mxtdsh196-lab"
+  ],
+  "main": "dist/main.js",
+  "display_name": {
+    "zh": "AI 代码评分雷达",
+    "en": "Code Radar"
+  },
+  "description": {
+    "zh": "代码写完自动打分：13 个采集器（AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改文件后下一轮自动提示，也可以当工具主动调用。给出 PASS/WARN/FAIL/BLOCKED、0-100 健康分、逐维度明细与门禁。",
+    "en": "Scores code after it is written: 13 collectors (AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt ...) normalized and weighted, with hard gates that override any score. Appends a hint after file edits and exposes a scoring tool. Returns PASS/WARN/FAIL/BLOCKED, a 0-100 health score, per-dimension detail and gates."
+  },
+  "enabled_by_default": true,
+  "subpackages": [
+    {
+      "id": "code_radar_score",
+      "entry": "dist/packages/code_radar_score.js"
+    }
+  ],
+  "resources": [
+    {
+      "key": "collect_py",
+      "path": "resources/collect.py",
+      "mime": "text/x-python"
+    },
+    {
+      "key": "code_radar_py",
+      "path": "resources/code_radar.py",
+      "mime": "text/x-python"
+    }
+  ]
+}

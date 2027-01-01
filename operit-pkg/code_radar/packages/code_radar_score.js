@@ -1,1 +1,175 @@
-LyogTUVUQURBVEEKewogICJuYW1lIjogImNvZGVfcmFkYXJfc2NvcmUiLAogICJkaXNwbGF5X25hbWUiOiB7ICJ6aCI6ICLku6PnoIHor4TliIYiLCAiZW4iOiAiQ29kZSBSYWRhciBTY29yZSIgfSwKICAiZGVzY3JpcHRpb24iOiB7CiAgICAiemgiOiAi57uZ5paH5Lu25oiW55uu5b2V6LeR57u85ZCI6K+E5YiG77yaMTMg5Liq6YeH6ZuG5Zmo5b2S5LiA5YyW5Yqg5p2DICsg56Gs6Zeo56aB77yM6L+U5ZueIFBBU1MvV0FSTi9GQUlML0JMT0NLRUQg5LiO6YCQ57u05bqm5piO57uG44CC5Y+q6K+75omT5YiG77yM5LiN5pS55Luj56CB44CCIiwKICAgICJlbiI6ICJDb21wb3NpdGUgc2NvcmUgZm9yIGEgZmlsZSBvciBkaXJlY3Rvcnk6IDEzIGNvbGxlY3RvcnMsIG5vcm1hbGl6ZWQgd2VpZ2h0aW5nIGFuZCBoYXJkIGdhdGVzLiBSZWFkLW9ubHkuIgogIH0sCiAgImNhdGVnb3J5IjogIkNvZGUiLAogICJlbmFibGVkQnlEZWZhdWx0IjogZmFsc2UsCiAgInRvb2xzIjogWwogICAgewogICAgICAibmFtZSI6ICJjb2RlX3JhZGFyX3Njb3JlIiwKICAgICAgImRlc2NyaXB0aW9uIjogewogICAgICAgICJ6aCI6ICLnu5nmlofku7bmiJbnm67lvZXmiZPliIbjgILov5Tlm54gc3RhdHVz77yIUEFTUy9XQVJOL0ZBSUwvQkxPQ0tFRO+8ieOAgTAtMTAwIOWBpeW6t+WIhiBzY29yZeOAgemAkOe7tOW6puWBpeW6t+WIhuOAgeehrOmXqOemgeWIl+ihqOOAguWPquivu++8jOS4jeaUueS7o+egge+8m+e6piAxMCDnp5LvvIjlubblj5Hph4fpm4bvvInjgIIiLAogICAgICAgICJlbiI6ICJTY29yZSBhIGZpbGUgb3IgZGlyZWN0b3J5LiBSZXR1cm5zIHN0YXR1cyAoUEFTUy9XQVJOL0ZBSUwvQkxPQ0tFRCksIGEgMC0xMDAgaGVhbHRoIHNjb3JlLCBwZXItZGltZW5zaW9uIHNjb3JlcyBhbmQgaGFyZCBnYXRlcy4gUmVhZC1vbmx5OyBhYm91dCAxMCBzZWNvbmRzLiIKICAgICAgfSwKICAgICAgInBhcmFtZXRlcnMiOiBbCiAgICAgICAgewogICAgICAgICAgIm5hbWUiOiAicHJvdmVCZWZvcmUiLAogICAgICAgICAgImRlc2NyaXB0aW9uIjogeyAiemgiOiAi5Y+v6YCJ77ya5L+u5aSN5YmN55qEIHNsb3AtZGV0ZWN0b3Ig5b+r54Wn6Lev5b6E44CC5Lyg5YWl5ZCO6aqM6K+B5L+u5aSN5piv55yf55qE5pS55LqG5Luj56CB6L+Y5piv5Y+q6ZqQ6JeP5LqG6K2m5ZGK77yISE9MRCDljbMgQkxPQ0tFRO+8ieOAgiIsICJlbiI6ICJPcHRpb25hbCBwcmUtZml4IHNsb3AtZGV0ZWN0b3Igc25hcHNob3QgcGF0aDsgdmVyaWZpZXMgdGhlIGZpeCBpcyByZWFsIChIT0xEIGJsb2NrcykuIiB9LAogICAgICAgICAgInR5cGUiOiAic3RyaW5nIiwKICAgICAgICAgICJyZXF1aXJlZCI6IGZhbHNlCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAibmFtZSI6ICJ0YXJnZXQiLAogICAgICAgICAgImRlc2NyaXB0aW9uIjogeyAiemgiOiAi6KaB6K+E5YiG55qE5paH5Lu25oiW55uu5b2V6Lev5b6EIiwgImVuIjogIkZpbGUgb3IgZGlyZWN0b3J5IHBhdGgiIH0sCiAgICAgICAgICAidHlwZSI6ICJzdHJpbmciLAogICAgICAgICAgInJlcXVpcmVkIjogdHJ1ZQogICAgICAgIH0KICAgICAgXQogICAgfQogIF0KfQoqLwoKInVzZSBzdHJpY3QiOwoKLy8g6ISa5pys55Sx5YyF6Ieq6Lqr5o+Q5L6b77yIbWFuaWZlc3QucmVzb3VyY2Vz77yJ6Kej5Ye65YiwIHByb290IOWPr+ingeeahOS4tOaXtuebruW9le+8jAovLyDkuI3kvp3otZblvIDlj5HmnLrot6/lvoTvvIzkuZ/kuI3kvp3otZYgVkZTIOS4jiBwcm9vdCDnmoTot6/lvoTmmKDlsITlhbPns7vjgIIKdmFyIFJBREFSID0gIiI7CnZhciBDT0xMRUNUX1BZID0gIiI7CnZhciBSQURBUl9QWSA9ICIiOwp2YXIgUkFEQVJfRElSID0gIi90bXAvLmNvZGVfcmFkYXJfcGtnIjsKCi8qKiBzaGVsbCDljZXlvJXlj7flronlhajlvJXnlKjvvJrku7vkvZXlrZfnrKbpg73lj6rkvJrkvZzkuLrmlbDmja7kvKDpgJLjgIIgKi8KZnVuY3Rpb24gcSh2KSB7CiAgcmV0dXJuICInIiArIFN0cmluZyh2KS5yZXBsYWNlKC8nL2csICInXFwnJyIpICsgIiciOwp9CgovKiog55So5bim5byV5Y+355qEIGhlcmVkb2Mg5oqK6LWE5rqQ5YaF5a655YaZ5YWlIHByb290IOS+p++8jOWIhumalOespumaj+acuuS4lOmYsuaSnuOAgiAqLwphc3luYyBmdW5jdGlvbiB3cml0ZVByb290RmlsZShwYXRoLCBjb250ZW50KSB7CiAgdmFyIGJvZHkgPSBTdHJpbmcoY29udGVudCk7CiAgdmFyIGRlbGltID0gIkNSX0VPRl8iICsgRGF0ZS5ub3coKSArICJfIiArIE1hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIDEwMDAwMDAwMDApOwogIHdoaWxlIChib2R5LmluZGV4T2YoZGVsaW0pID49IDApIGRlbGltICs9ICJ4IjsKICB2YXIgY21kID0gIm1rZGlyIC1wICIgKyBxKFJBREFSX0RJUikgKyAiICYmIGNhdCA+ICIgKyBxKHBhdGgpICsgIiA8PCciICsgZGVsaW0gKyAiJ1xuIiArCiAgICAgICAgICAgIGJvZHkgKyAiXG4iICsgZGVsaW07CiAgdmFyIHIgPSBhd2FpdCBzaChjbWQsIDIwMDAwKTsKICBpZiAociAmJiByLmV4aXRDb2RlICYmIHIuZXhpdENvZGUgIT09IDApIHsKICAgIHRocm93IG5ldyBFcnJvcigid3JpdGUgZmFpbGVkOiAiICsgKChyICYmIHIub3V0cHV0KSB8fCByLmV4aXRDb2RlKSk7CiAgfQp9Cgphc3luYyBmdW5jdGlvbiBlbnN1cmVTY3JpcHRzKCkgewogIGlmIChSQURBUl9QWSkgcmV0dXJuIHRydWU7CiAgdHJ5IHsKICAgIGlmICh0eXBlb2YgVG9vbFBrZyA9PT0gInVuZGVmaW5lZCIgfHwgIVRvb2xQa2cgfHwgdHlwZW9mIFRvb2xQa2cucmVhZFJlc291cmNlICE9PSAiZnVuY3Rpb24iKSByZXR1cm4gZmFsc2U7CiAgICBpZiAodHlwZW9mIFRvb2xzID09PSAidW5kZWZpbmVkIiB8fCAhVG9vbHMuRmlsZXMgfHwgdHlwZW9mIFRvb2xzLkZpbGVzLnJlYWQgIT09ICJmdW5jdGlvbiIpIHJldHVybiBmYWxzZTsKCiAgICB2YXIgdkNvbGxlY3QgPSBhd2FpdCBUb29sUGtnLnJlYWRSZXNvdXJjZSgiY29sbGVjdF9weSIsICJjb2xsZWN0LnB5Iik7CiAgICB2YXIgdlJhZGFyID0gYXdhaXQgVG9vbFBrZy5yZWFkUmVzb3VyY2UoImNvZGVfcmFkYXJfcHkiLCAiY29kZV9yYWRhci5weSIpOwogICAgaWYgKCF2Q29sbGVjdCB8fCAhdlJhZGFyKSByZXR1cm4gZmFsc2U7CgogICAgdmFyIGNyID0gYXdhaXQgVG9vbHMuRmlsZXMucmVhZCh2Q29sbGVjdCk7CiAgICB2YXIgcnIgPSBhd2FpdCBUb29scy5GaWxlcy5yZWFkKHZSYWRhcik7CiAgICB2YXIgY29sbGVjdFNyYyA9IChjciAmJiAoY3IuY29udGVudCB8fCBjci50ZXh0KSkgfHwgIiI7CiAgICB2YXIgcmFkYXJTcmMgPSAocnIgJiYgKHJyLmNvbnRlbnQgfHwgcnIudGV4dCkpIHx8ICIiOwogICAgaWYgKCFjb2xsZWN0U3JjIHx8ICFyYWRhclNyYykgcmV0dXJuIGZhbHNlOwoKICAgIENPTExFQ1RfUFkgPSBSQURBUl9ESVIgKyAiL2NvbGxlY3QucHkiOwogICAgUkFEQVJfUFkgPSBSQURBUl9ESVIgKyAiL2NvZGVfcmFkYXIucHkiOwogICAgUkFEQVIgPSBSQURBUl9ESVI7CiAgICBhd2FpdCB3cml0ZVByb290RmlsZShDT0xMRUNUX1BZLCBjb2xsZWN0U3JjKTsKICAgIGF3YWl0IHdyaXRlUHJvb3RGaWxlKFJBREFSX1BZLCByYWRhclNyYyk7CiAgICByZXR1cm4gdHJ1ZTsKICB9IGNhdGNoIChlKSB7IHJldHVybiBmYWxzZTsgfQp9CgpmdW5jdGlvbiB3cmFwKHApIHsKICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKHApLnRoZW4oZnVuY3Rpb24gKHIpIHsKICAgIGNvbXBsZXRlKHIpOwogIH0pLmNhdGNoKGZ1bmN0aW9uIChlKSB7CiAgICBjb21wbGV0ZSh7IHN1Y2Nlc3M6IGZhbHNlLCBtZXNzYWdlOiBTdHJpbmcoKGUgJiYgZS5tZXNzYWdlKSB8fCBlKSB9KTsKICB9KTsKfQoKZnVuY3Rpb24gc2goY21kLCB0aW1lb3V0TXMpIHsKICByZXR1cm4gVG9vbHMuU3lzdGVtLnRlcm1pbmFsLmhpZGRlbkV4ZWMoY21kLCB7IHRpbWVvdXRNczogdGltZW91dE1zIHx8IDYwMDAwIH0pOwp9CgpmdW5jdGlvbiBwYXJzZVZlcmRpY3QocmF3KSB7CiAgdHJ5IHsKICAgIHZhciByID0gSlNPTi5wYXJzZShyYXcpOwogICAgaWYgKHIgJiYgci5zdGF0dXMpIHJldHVybiByOwogIH0gY2F0Y2ggKGUpIHt9CiAgLy8g5Y+W5pyA5ZCO5LiA6KGMIEpTT07vvIjohJrmnKzlj6/og73lpLnluKblhbbku5bovpPlh7rvvIkKICB2YXIgbGluZXMgPSBTdHJpbmcocmF3IHx8ICIiKS5zcGxpdCgiXG4iKTsKICBmb3IgKHZhciBpID0gbGluZXMubGVuZ3RoIC0gMTsgaSA+PSAwOyBpLS0pIHsKICAgIHZhciBzID0gbGluZXNbaV0udHJpbSgpOwogICAgaWYgKHMuY2hhckF0KDApICE9PSAieyIpIGNvbnRpbnVlOwogICAgdHJ5IHsKICAgICAgdmFyIG8gPSBKU09OLnBhcnNlKHMpOwogICAgICBpZiAobyAmJiBvLnN0YXR1cykgcmV0dXJuIG87CiAgICB9IGNhdGNoIChlMikge30KICB9CiAgcmV0dXJuIG51bGw7Cn0KCmFzeW5jIGZ1bmN0aW9uIHJ1blNjb3JlKHRhcmdldCwgYXJncykgewogIHZhciB0ID0gU3RyaW5nKHRhcmdldCB8fCAiIikudHJpbSgpOwogIGlmICghdCkgcmV0dXJuIHsgc3VjY2VzczogZmFsc2UsIG1lc3NhZ2U6ICJ0YXJnZXQg5Li656m677ya6K+35Lyg5YWl5paH5Lu25oiW55uu5b2V6Lev5b6EIiB9OwoKICB2YXIgcmVhZHkgPSBhd2FpdCBlbnN1cmVTY3JpcHRzKCk7CiAgaWYgKCFyZWFkeSkgcmV0dXJuIHsgc3VjY2VzczogZmFsc2UsIG1lc3NhZ2U6ICLohJrmnKzotYTmupDmsqHmnInliqDovb3miJDlip8iIH07CgogIHZhciBvdXQgPSAiL3RtcC9jcl9zY29yZV8iICsgRGF0ZS5ub3coKSArICIuanNvbiI7CiAgdmFyIGJlZm9yZSA9IFN0cmluZygoYXJncyAmJiBhcmdzLnByb3ZlQmVmb3JlKSB8fCAiIikudHJpbSgpOwogIHZhciBwcm92ZUFyZyA9IGJlZm9yZSA/ICIgLS1wcm92ZS1iZWZvcmUgIiArIHEoYmVmb3JlKSA6ICIiOwogIC8vIOaJgOacieWklumDqOS8oOWFpeWAvOS4gOW+i+WNleW8leWPt+W8leeUqO+8jOmBv+WFjei3r+W+hOmHjOeahOeJueauiuWtl+espuiiqyBzaGVsbCDop6Pph4oKICB2YXIgY21kID0gImNkICIgKyBxKFJBREFSKSArICIgJiYgcHl0aG9uMyAiICsgcShDT0xMRUNUX1BZKSArICIgIiArIHEodCkgKyBwcm92ZUFyZyArCiAgICAgICAgICAgICIgLS1vdXQgIiArIHEob3V0KSArICIgPi9kZXYvbnVsbCAyPiYxICYmIHB5dGhvbjMgIiArIHEoUkFEQVJfUFkpICsKICAgICAgICAgICAgIiAtLWlucHV0ICIgKyBxKG91dCkgKyAiIC0tbGFuZyAiICsgcSh0KTsKCiAgdmFyIHIgPSBhd2FpdCBzaChjbWQsIDkwMDAwKTsKICB2YXIgcmF3ID0gU3RyaW5nKChyICYmIHIub3V0cHV0KSB8fCAiIik7CiAgdmFyIHZlcmRpY3QgPSBwYXJzZVZlcmRpY3QocmF3KTsKCiAgdHJ5IHsgYXdhaXQgc2goInJtIC1mICIgKyBxKG91dCksIDUwMDApOyB9IGNhdGNoIChlKSB7fQoKICBpZiAoIXZlcmRpY3QpIHsKICAgIHJldHVybiB7CiAgICAgIHN1Y2Nlc3M6IGZhbHNlLAogICAgICBtZXNzYWdlOiAi6K+E5YiG5rKh5pyJ5Lqn5Ye6IHZlcmRpY3TvvIhleGl0PSIgKyAociAmJiByLmV4aXRDb2RlKSArICLvvIkiLAogICAgICBvdXRwdXQ6IHJhdy5zbGljZSgwLCA4MDApCiAgICB9OwogIH0KCiAgdmFyIGRpbXMgPSB7fTsKICB2YXIgZCA9IHZlcmRpY3QuZGltZW5zaW9ucyB8fCB7fTsKICBmb3IgKHZhciBrIGluIGQpIHsKICAgIGRpbXNba10gPSB7IGF2YWlsYWJsZTogZFtrXS5hdmFpbGFibGUsIGhlYWx0aDogZFtrXS5oZWFsdGgsIHJhdzogZFtrXS5yYXcsIHZlcmRpY3Q6IGRba10udmVyZGljdCB9OwogIH0KCiAgcmV0dXJuIHsKICAgIHN1Y2Nlc3M6IHRydWUsCiAgICB0YXJnZXQ6IHQsCiAgICBzdGF0dXM6IHZlcmRpY3Quc3RhdHVzLAogICAgc2NvcmU6IHZlcmRpY3Quc2NvcmUsCiAgICBiYXNlX3Njb3JlOiB2ZXJkaWN0LmJhc2Vfc2NvcmUsCiAgICBsYW5ndWFnZV9mYW1pbHk6IHZlcmRpY3QubGFuZ3VhZ2VfZmFtaWx5LAogICAgY292ZXJhZ2U6IHZlcmRpY3QuY292ZXJhZ2UsCiAgICBnYXRlczogdmVyZGljdC5nYXRlcyB8fCBbXSwKICAgIGRpbWVuc2lvbnM6IGRpbXMsCiAgICBleHRyYV9kaW1lbnNpb25zOiB2ZXJkaWN0LmV4dHJhX2RpbWVuc2lvbnMgfHwge30sCiAgICBub3RlOiB2ZXJkaWN0LnN0YXR1cyA9PT0gIkJMT0NLRUQiCiAgICAgID8gIuehrOmXqOemgeWRveS4re+8jHNjb3JlIOS4uiBudWxs77yb5YWI5L+u6Zeo56aB5YaN6K665YiG44CCIgogICAgICA6ICLliIbmlbDotorpq5jotorlgaXlurfvvJvpl6jnpoHlkb3kuK3mmK8gQkxPQ0tFRO+8jOS4jeWPr+iiq+mrmOWIhueogOmHiuOAgiIKICB9Owp9CgpmdW5jdGlvbiBjb2RlX3JhZGFyX3Njb3JlKGFyZ3MpIHsKICByZXR1cm4gd3JhcChydW5TY29yZShhcmdzICYmIGFyZ3MudGFyZ2V0LCBhcmdzKSk7Cn0KCmV4cG9ydHMuY29kZV9yYWRhcl9zY29yZSA9IGNvZGVfcmFkYXJfc2NvcmU7Cg==
+/* METADATA
+{
+  "name": "code_radar_score",
+  "display_name": { "zh": "代码评分", "en": "Code Radar Score" },
+  "description": {
+    "zh": "给文件或目录跑综合评分：13 个采集器归一化加权 + 硬门禁，返回 PASS/WARN/FAIL/BLOCKED 与逐维度明细。只读打分，不改代码。",
+    "en": "Composite score for a file or directory: 13 collectors, normalized weighting and hard gates. Read-only."
+  },
+  "category": "Code",
+  "enabledByDefault": false,
+  "tools": [
+    {
+      "name": "code_radar_score",
+      "description": {
+        "zh": "给文件或目录打分。返回 status（PASS/WARN/FAIL/BLOCKED）、0-100 健康分 score、逐维度健康分、硬门禁列表。只读，不改代码；约 10 秒（并发采集）。",
+        "en": "Score a file or directory. Returns status (PASS/WARN/FAIL/BLOCKED), a 0-100 health score, per-dimension scores and hard gates. Read-only; about 10 seconds."
+      },
+      "parameters": [
+        {
+          "name": "proveBefore",
+          "description": { "zh": "可选：修复前的 slop-detector 快照路径。传入后验证修复是真的改了代码还是只隐藏了警告（HOLD 即 BLOCKED）。", "en": "Optional pre-fix slop-detector snapshot path; verifies the fix is real (HOLD blocks)." },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target",
+          "description": { "zh": "要评分的文件或目录路径", "en": "File or directory path" },
+          "type": "string",
+          "required": true
+        }
+      ]
+    }
+  ]
+}
+*/
+
+"use strict";
+
+// 脚本由包自身提供（manifest.resources）解出到 proot 可见的临时目录，
+// 不依赖开发机路径，也不依赖 VFS 与 proot 的路径映射关系。
+var RADAR = "";
+var COLLECT_PY = "";
+var RADAR_PY = "";
+var RADAR_DIR = "/tmp/.code_radar_pkg";
+
+/** shell 单引号安全引用：任何字符都只会作为数据传递。 */
+function q(v) {
+  return "'" + String(v).replace(/'/g, "'\\''") + "'";
+}
+
+/** 用带引号的 heredoc 把资源内容写入 proot 侧，分隔符随机且防撞。 */
+async function writeProotFile(path, content) {
+  var body = String(content);
+  var delim = "CR_EOF_" + Date.now() + "_" + Math.floor(Math.random() * 1000000000);
+  while (body.indexOf(delim) >= 0) delim += "x";
+  var cmd = "mkdir -p " + q(RADAR_DIR) + " && cat > " + q(path) + " <<'" + delim + "'\n" +
+            body + "\n" + delim;
+  var r = await sh(cmd, 20000);
+  if (r && r.exitCode && r.exitCode !== 0) {
+    throw new Error("write failed: " + ((r && r.output) || r.exitCode));
+  }
+}
+
+async function ensureScripts() {
+  if (RADAR_PY) return true;
+  try {
+    if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") return false;
+    if (typeof Tools === "undefined" || !Tools.Files || typeof Tools.Files.read !== "function") return false;
+
+    var vCollect = await ToolPkg.readResource("collect_py", "collect.py");
+    var vRadar = await ToolPkg.readResource("code_radar_py", "code_radar.py");
+    if (!vCollect || !vRadar) return false;
+
+    var cr = await Tools.Files.read(vCollect);
+    var rr = await Tools.Files.read(vRadar);
+    var collectSrc = (cr && (cr.content || cr.text)) || "";
+    var radarSrc = (rr && (rr.content || rr.text)) || "";
+    if (!collectSrc || !radarSrc) return false;
+
+    COLLECT_PY = RADAR_DIR + "/collect.py";
+    RADAR_PY = RADAR_DIR + "/code_radar.py";
+    RADAR = RADAR_DIR;
+    await writeProotFile(COLLECT_PY, collectSrc);
+    await writeProotFile(RADAR_PY, radarSrc);
+    return true;
+  } catch (e) { return false; }
+}
+
+function wrap(p) {
+  return Promise.resolve(p).then(function (r) {
+    complete(r);
+  }).catch(function (e) {
+    complete({ success: false, message: String((e && e.message) || e) });
+  });
+}
+
+function sh(cmd, timeoutMs) {
+  return Tools.System.terminal.hiddenExec(cmd, { timeoutMs: timeoutMs || 60000 });
+}
+
+function parseVerdict(raw) {
+  try {
+    var r = JSON.parse(raw);
+    if (r && r.status) return r;
+  } catch (e) {}
+  // 取最后一行 JSON（脚本可能夹带其他输出）
+  var lines = String(raw || "").split("\n");
+  for (var i = lines.length - 1; i >= 0; i--) {
+    var s = lines[i].trim();
+    if (s.charAt(0) !== "{") continue;
+    try {
+      var o = JSON.parse(s);
+      if (o && o.status) return o;
+    } catch (e2) {}
+  }
+  return null;
+}
+
+async function runScore(target, args) {
+  var t = String(target || "").trim();
+  if (!t) return { success: false, message: "target 为空：请传入文件或目录路径" };
+
+  var ready = await ensureScripts();
+  if (!ready) return { success: false, message: "脚本资源没有加载成功" };
+
+  var out = "/tmp/cr_score_" + Date.now() + ".json";
+  var before = String((args && args.proveBefore) || "").trim();
+  var proveArg = before ? " --prove-before " + q(before) : "";
+  // 所有外部传入值一律单引号引用，避免路径里的特殊字符被 shell 解释
+  var cmd = "cd " + q(RADAR) + " && python3 " + q(COLLECT_PY) + " " + q(t) + proveArg +
+            " --out " + q(out) + " >/dev/null 2>&1 && python3 " + q(RADAR_PY) +
+            " --input " + q(out) + " --lang " + q(t);
+
+  var r = await sh(cmd, 90000);
+  var raw = String((r && r.output) || "");
+  var verdict = parseVerdict(raw);
+
+  try { await sh("rm -f " + q(out), 5000); } catch (e) {}
+
+  if (!verdict) {
+    return {
+      success: false,
+      message: "评分没有产出 verdict（exit=" + (r && r.exitCode) + "）",
+      output: raw.slice(0, 800)
+    };
+  }
+
+  var dims = {};
+  var d = verdict.dimensions || {};
+  for (var k in d) {
+    dims[k] = { available: d[k].available, health: d[k].health, raw: d[k].raw, verdict: d[k].verdict };
+  }
+
+  return {
+    success: true,
+    target: t,
+    status: verdict.status,
+    score: verdict.score,
+    base_score: verdict.base_score,
+    language_family: verdict.language_family,
+    coverage: verdict.coverage,
+    gates: verdict.gates || [],
+    dimensions: dims,
+    extra_dimensions: verdict.extra_dimensions || {},
+    note: verdict.status === "BLOCKED"
+      ? "硬门禁命中，score 为 null；先修门禁再论分。"
+      : "分数越高越健康；门禁命中是 BLOCKED，不可被高分稀释。"
+  };
+}
+
+function code_radar_score(args) {
+  return wrap(runScore(args && args.target, args));
+}
+
+exports.code_radar_score = code_radar_score;
