@@ -3,7 +3,7 @@
   "name": "code_radar_score",
   "display_name": { "zh": "代码评分", "en": "Code Radar Score" },
   "description": {
-    "zh": "给文件或目录跑综合评分：13 个采集器归一化加权 + 硬门禁，返回 PASS/WARN/FAIL/BLOCKED 与逐维度明细。只读打分，不改代码。",
+    "zh": "主动给文件或目录跑一次综合评分：13 个采集器归一化加权 + 硬门禁，返回 PASS/WARN/FAIL/BLOCKED 与逐维度明细。只读打分，不改代码。",
     "en": "Composite score for a file or directory: 13 collectors, normalized weighting and hard gates. Read-only."
   },
   "category": "Code",
@@ -12,7 +12,7 @@
     {
       "name": "code_radar_score",
       "description": {
-        "zh": "给文件或目录打分。返回 status（PASS/WARN/FAIL/BLOCKED）、0-100 健康分 score、逐维度健康分、硬门禁列表。只读，不改代码；约 10 秒（并发采集）。",
+        "zh": "主动给文件或目录打分。返回 status（PASS/WARN/FAIL/BLOCKED）、0-100 健康分 score、逐维度健康分、硬门禁列表与依赖提示。只读，不改代码；约 10 秒（并发采集）。",
         "en": "Score a file or directory. Returns status (PASS/WARN/FAIL/BLOCKED), a 0-100 health score, per-dimension scores and hard gates. Read-only; about 10 seconds."
       },
       "parameters": [
@@ -42,13 +42,14 @@ var RADAR = "";
 var COLLECT_PY = "";
 var RADAR_PY = "";
 var RADAR_DIR = "/tmp/.code_radar_pkg";
+var LOAD_PROMISE = null;
 
 /** shell 单引号安全引用：任何字符都只会作为数据传递。 */
 function q(v) {
   return "'" + String(v).replace(/'/g, "'\\''") + "'";
 }
 
-/** 用带引号的 heredoc 把资源内容写入 proot 侧，分隔符随机且防撞。 */
+/** 带引号 heredoc 写 proot 侧脚本，分隔符随机防撞。 */
 async function writeProotFile(path, content) {
   var body = String(content);
   var delim = "CR_EOF_" + Date.now() + "_" + Math.floor(Math.random() * 1000000000);
@@ -61,29 +62,53 @@ async function writeProotFile(path, content) {
   }
 }
 
-async function ensureScripts() {
-  if (RADAR_PY) return true;
-  try {
-    if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") return false;
-    if (typeof Tools === "undefined" || !Tools.Files || typeof Tools.Files.read !== "function") return false;
+/** 两个脚本都写好才标记就绪；并发调用共享同一个 Promise，避免半初始化。 */
+function ensureScripts() {
+  if (RADAR_PY && COLLECT_PY) return Promise.resolve(true);
+  if (LOAD_PROMISE) return LOAD_PROMISE;
+  LOAD_PROMISE = (async function () {
+    try {
+      if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") return false;
+      if (typeof Tools === "undefined" || !Tools.Files || typeof Tools.Files.read !== "function") return false;
 
-    var vCollect = await ToolPkg.readResource("collect_py", "collect.py");
-    var vRadar = await ToolPkg.readResource("code_radar_py", "code_radar.py");
-    if (!vCollect || !vRadar) return false;
+      var vCollect = await ToolPkg.readResource("collect_py", "collect.py");
+      var vRadar = await ToolPkg.readResource("code_radar_py", "code_radar.py");
+      if (!vCollect || !vRadar) return false;
 
-    var cr = await Tools.Files.read(vCollect);
-    var rr = await Tools.Files.read(vRadar);
-    var collectSrc = (cr && (cr.content || cr.text)) || "";
-    var radarSrc = (rr && (rr.content || rr.text)) || "";
-    if (!collectSrc || !radarSrc) return false;
+      var cr = await Tools.Files.read(vCollect);
+      var rr = await Tools.Files.read(vRadar);
+      var collectSrc = (cr && (cr.content || cr.text)) || "";
+      var radarSrc = (rr && (rr.content || rr.text)) || "";
+      if (!collectSrc || !radarSrc) return false;
 
-    COLLECT_PY = RADAR_DIR + "/collect.py";
-    RADAR_PY = RADAR_DIR + "/code_radar.py";
-    RADAR = RADAR_DIR;
-    await writeProotFile(COLLECT_PY, collectSrc);
-    await writeProotFile(RADAR_PY, radarSrc);
-    return true;
-  } catch (e) { return false; }
+      COLLECT_PY = RADAR_DIR + "/collect.py";
+      RADAR_PY = RADAR_DIR + "/code_radar.py";
+      RADAR = RADAR_DIR;
+      await writeProotFile(COLLECT_PY, collectSrc);
+      await writeProotFile(RADAR_PY, radarSrc);
+      return true;
+    } catch (e) {
+      RADAR = ""; COLLECT_PY = ""; RADAR_PY = "";
+      return false;
+    } finally {
+      LOAD_PROMISE = null;
+    }
+  })();
+  return LOAD_PROMISE;
+}
+
+/** 在 hiddenExec 的真实 cwd 下把相对路径转成绝对路径；不存在直接返回 null。 */
+async function resolveTarget(t) {
+  if (t.charAt(0) === "/") {
+    var r = await sh("test -e " + q(t) + " && echo 1 || echo 0", 5000);
+    return (r && String(r.output || "").indexOf("1") >= 0) ? t : null;
+  }
+  var r2 = await sh("pwd && realpath " + q(t) + " 2>/dev/null || true", 5000);
+  var lines = String((r2 && r2.output) || "").trim().split("\n");
+  var abs = (lines[lines.length - 1] || "").trim();
+  if (!abs || abs.charAt(0) !== "/") return null;
+  var r3 = await sh("test -e " + q(abs) + " && echo 1 || echo 0", 5000);
+  return (r3 && String(r3.output || "").indexOf("1") >= 0) ? abs : null;
 }
 
 function wrap(p) {
@@ -120,16 +145,30 @@ async function runScore(target, args) {
   var t = String(target || "").trim();
   if (!t) return { success: false, message: "target 为空：请传入文件或目录路径" };
 
+  var abs = await resolveTarget(t);
+  if (!abs) {
+    return {
+      success: false,
+      message: "目标不存在：" + t + "。相对路径按当前工作目录解析；请确认路径或使用绝对路径。",
+      target: t
+    };
+  }
+
   var ready = await ensureScripts();
   if (!ready) return { success: false, message: "脚本资源没有加载成功" };
 
   var out = "/tmp/cr_score_" + Date.now() + ".json";
   var before = String((args && args.proveBefore) || "").trim();
-  var proveArg = before ? " --prove-before " + q(before) : "";
-  // 所有外部传入值一律单引号引用，避免路径里的特殊字符被 shell 解释
-  var cmd = "cd " + q(RADAR) + " && python3 " + q(COLLECT_PY) + " " + q(t) + proveArg +
+  var proveArg = "";
+  if (before) {
+    var beforeAbs = await resolveTarget(before);
+    if (!beforeAbs) return { success: false, message: "proveBefore 快照不存在：" + before };
+    proveArg = " --prove-before " + q(beforeAbs);
+  }
+  // 不 cd 到脚本目录，保证相对路径已按 hiddenExec 真实 cwd 解析
+  var cmd = "python3 " + q(COLLECT_PY) + " " + q(abs) + proveArg +
             " --out " + q(out) + " >/dev/null 2>&1 && python3 " + q(RADAR_PY) +
-            " --input " + q(out) + " --lang " + q(t);
+            " --input " + q(out) + " --lang " + q(abs);
 
   var r = await sh(cmd, 90000);
   var raw = String((r && r.output) || "");
@@ -162,8 +201,11 @@ async function runScore(target, args) {
     gates: verdict.gates || [],
     dimensions: dims,
     extra_dimensions: verdict.extra_dimensions || {},
+    scoring: verdict.scoring || {},
+    missing_dependencies: verdict.missing_dependencies || [],
+    install_hint: verdict.install_hint || "",
     note: verdict.status === "BLOCKED"
-      ? "硬门禁命中，score 为 null；先修门禁再论分。"
+      ? "硬门禁命中或缺少评分依赖，score 为 null；先修门禁或补齐依赖再论分。"
       : "分数越高越健康；门禁命中是 BLOCKED，不可被高分稀释。"
   };
 }
