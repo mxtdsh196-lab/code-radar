@@ -16,6 +16,10 @@
 - **硬门禁不可稀释**：密钥、严重漏洞、Rigour FAIL、安全高危、Kotlin error、`prove` HOLD → `BLOCKED`，`score=null`
 - **不会静默变 0**：某维度 unavailable 时权重重新归一化，`coverage` 报告实际覆盖
 - **多语言**：Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS
+  - 三项加权全覆盖（`ai_slop_detector` + AILINTER + FixMySlop）：Python / JS-TS / Go / Rust
+  - AILINTER + FixMySlop 加权 + 其余参考维度：Java / C-C++ / Kotlin
+  - 标记语言（`fixmyslop 1.00`）：HTML / CSS / Vue / Svelte
+  - `slop-detector` 真实支持 Python/JS/TS/Go/Rust；不支持的语言明确标 unavailable，不白跑
 - **CI 入口**：`--fail-under N`、`--sarif PATH`、`--quiet`，exit 0/1/2
 - **权重有校准依据**：24 文件 4 档植入缺陷语料，见 [calibrate/CALIBRATION.md](calibrate/CALIBRATION.md)
 
