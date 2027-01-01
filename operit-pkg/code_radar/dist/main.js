@@ -240,6 +240,12 @@ async function pumpScore() {
         if (!(await ensureAutoScripts())) { alog("scripts unavailable"); continue; }
         var v = await scoreOne(p);
         if (v && v.status) {
+          var notScored = (v.gates || []).some(function (g) { return g && g.source === "not-scored"; });
+          if (notScored) {
+            VERDICTS[p] = { status: "NOT_SCORED", score: null, gates: 0, reasons: [], missing: 0, at: Date.now() };
+            alog("skip non-code: " + p);
+            continue;
+          }
           VERDICTS[p] = { status: v.status, score: (typeof v.score === "number" ? v.score : null),
                           gates: (v.gates || []).length,
                           reasons: (v.gates || []).map(function (g) { return (g && g.reason) ? g.reason : String(g); }),
@@ -378,7 +384,9 @@ function buildBlock(paths) {
     var p = paths[i];
     lines.push("  " + JSON.stringify(p));
     var v = VERDICTS[p];
-    if (v) {
+    if (v && v.status === "NOT_SCORED") {
+      lines.push("    → 非代码文件，不评分（不产生质量分）。");
+    } else if (v) {
       lines.push("    → 已自动评分: " + v.status +
         (v.score === null ? "（score=null）" : " " + v.score) +
         (v.gates ? "，门禁命中 " + v.gates + " 项" + (v.reasons && v.reasons.length ? "：" + v.reasons.slice(0, 2).join("; ") : "") : "，无门禁命中") +
