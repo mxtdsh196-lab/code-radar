@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4 — 2027-01-01
+
+- **修复 VFS 路径评分失败**：`write_file` 写入的文件路径形如 `/operitapp/outputs/...`（VFS），hint 原样给出但评分工具只在 proot 侧探测，导致「目标不存在」。现在 `resolveTarget` 先试 proot，再回退 `Tools.Files.read` 读出 VFS 内容并落到 RADAR_DIR 临时副本（保留扩展名供语言路由），评分后清理。实测 hint 中的三条 `/operitapp/outputs/...` 路径全部 PASS 100；`/tmp/cr-clean/good.py` PASS 92.23；不存在路径与特殊字符路径回归通过。
+
 ## 1.9.3 — 2027-01-01
 
 按市场审核 8 条逐项修复：
