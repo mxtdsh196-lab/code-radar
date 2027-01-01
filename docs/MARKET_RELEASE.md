@@ -144,9 +144,9 @@ Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS。
 
 ```
 operit-pkg/artifacts/code_radar.toolpkg
-大小：30996 字节
-sha256：c9600d566808e681c3deb50003ae6b8d60b6a48d107079577c6f7e169a85bde6
-Release：v2.0.1 — https://github.com/mxtdsh196-lab/code-radar/releases/tag/v2.0.1
+大小：31178 字节
+sha256：14c2fea649e996ea47b54e0ae436badc705176b90f4ad06e1e7237c6877b71ef
+Release：v2.0.3 — https://github.com/mxtdsh196-lab/code-radar/releases/tag/v2.0.3
 ```
 
 > 注意：`type` 必须是 `package` 而非 `toolpkg`；`formatVer` 才是 `toolpkg_v2`。
@@ -160,18 +160,18 @@ operit2 market publish artifact package \
   @market-detail.txt \
   dev_code \
   true \
-  2.0.1 \
+  2.0.3 \
   toolpkg_v2 \
   @market-changelog.txt \
   code-radar \
   com.operit.code_radar \
   github_release_asset \
-  https://github.com/mxtdsh196-lab/code-radar/releases/download/v2.0.1/code_radar.toolpkg \
+  https://github.com/mxtdsh196-lab/code-radar/releases/download/v2.0.3/code_radar.toolpkg \
   mxtdsh196-lab \
   code-radar \
-  v2.0.1 \
+  v2.0.3 \
   code_radar.toolpkg \
-  c9600d566808e681c3deb50003ae6b8d60b6a48d107079577c6f7e169a85bde6 \
+  14c2fea649e996ea47b54e0ae436badc705176b90f4ad06e1e7237c6877b71ef \
   2.0.1
 ```
 
@@ -189,4 +189,4 @@ operit2 market publish artifact package \
 - v1.8.0 条目 `package-code-radar-artifact-1-8-0`：已被市场驳回（依赖开发机路径 + 命令注入风险 + hint 给可执行命令模板 + 包介绍）。
 - v1.9.5 已按市场 8 条审核意见逐项修复，补 VFS 路径回退与多语言权重修复（版本对齐、相对路径、依赖提示、简介口径、禁自动下载、单文件范围、加载竞态、计分口径透明）。
 - 仓库：https://github.com/mxtdsh196-lab/code-radar
-- Release：https://github.com/mxtdsh196-lab/code-radar/releases/tag/v2.0.1
+- Release：https://github.com/mxtdsh196-lab/code-radar/releases/tag/v2.0.3
