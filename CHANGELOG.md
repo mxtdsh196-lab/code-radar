@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 — 2027-01-01
+
+- **新增过程维度（v2.0）**：新子包 `process_radar_score` + `resources/process_radar.py`，三维 保真度 0.5 / 效率 0.3 / 恢复力 0.2，带硬门禁（版本不一致 / REQ 缺原话 / sha 不一 / 错误复发≥2）。
+- **实测**：对本项目跑出 BLOCKED（manifest 2.0.0 vs 文档 1.9.7、sha 不同），同步后转 PASS 92.5（fidelity 65 / efficiency 75 / recovery 100）。
+- **新增过程台账**：`REQ.md`（11 条，带原话+验收+证据）、`STATE.md`（自动生成）、`AGENTS.md`（agent 入口）。
+- **噪声过滤**：efficiency 只算项目自身错误，embedding HTTP 429 等环境噪声不计（error_recurrence 4→1）。
+
 ## 1.9.7 — 2027-01-01
 
 修复自动评分暴露出的 5 个问题：
