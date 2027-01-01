@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.1.3 — 2027-01-01
+
+- 新增斜杠命令 `/radar [status|on|off]`：命令行直接开关自动打分（同一 config.json），可脚本化操作控制台设置。
+
+## 3.1.2 — 2027-01-01
+
+- route 与 route id 用独立名 `code_radar/console`（避开上次失败注册的残留路由冲突）。
+
+## 3.1.1 — 2027-01-01
+
+- 修复导入报错 Duplicate toolpkg ui route id：ToolboxUiModule 与 UiRoute 的 id 分开命名（code_radar_console / code_radar_console_route）。
+
+## 3.1.0 — 2027-01-01
+
+**新增「雷达控制台」可视化面板**（工具箱内 + 聊天输入菜单入口，Compose DSL，同款破甲控制台风格）：
+
+- 总开关：写文件后自动打分（默认关，只提示不跑分）；
+- 提示内容：门禁原因开关、非代码文件是否入提示（默认关）；
+- 台账目录：按对话锁定开关；每轮最多提示文件数。
+- 配置持久化到 `ToolPkg.getConfigDir()/config.json`（VFS 读写，不走 shell），写入后读回校验；hook 每轮 3 秒缓存重读，下一轮生效。
+
 ## 3.0.7 — 2027-01-01
 
 - 修复 SafeExec 的 CR_EC 标记剥离：正则误写成字面 `\\s*`，残留标记导致 JSON 解析失败（「no verdict (exit=0)」的真凶）。
