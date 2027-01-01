@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.1 — 2027-01-01
+
+- 补齐 2.2.0 漏掉的两处：`top_errors` 只返回 category+count（patch 中断导致没写入）；外部项目兼容（`_find_any` 发现行）实际未落盘，本次重打补丁并验证。
+- `manifest_path` 不参与版本一致性比较；`--no-discover` 显式路径优先。
+
+## 2.2.0 — 2027-01-01
+
+按市场二轮审核 7 条逐项修复：
+
+1. **对话隔离**：RECENT/VERDICTS/评分队列全部以 chatId 为键；取不到对话标识直接跳过记录与注入。
+2. **STATE 写入校验**：`--write-state` 写后读回比对，失败抛错；JS 层再验 `[ -s STATE.md ]` 才返回 `verified:true`。
+3. **默认只提示不自动评分**：新增 `.code_radar_settings.json`（`autoScore:true` 才开启后台评分）；hint 文案区分两种模式；简介列清计分/门禁/参考三项。
+4. **根目录探测不回退**：探测不到标志物就返回空、不锁台账（不再锁进子目录）；显式传入 `project/dir` 时加 `--no-discover` 不再上跳。
+5. **外部项目兼容**：manifest 发现支持 `manifest.json/package.json/pyproject.toml/Cargo.toml`；artifact 支持 `*.toolpkg/*.tar.gz/*.zip/*.whl`；双方缺一 sha 门禁不触发。
+6. **并发脚本就绪**：共享一次 `AUTO_PROMISE`，两个脚本写入后 `[ -s ]` 验证非空才标记就绪。
+7. **日志原文不出上下文**：`top_errors` 只返回 `category + count`（如 `nonzero-exit ×3`），不再带错误原文片段。
+
 ## 2.1.1 — 2027-01-01
 
 - **非代码文件不再假高分**：原先 `.sh` / `.txt` / `.md` 上 FixMySlop 扫描 0 行却给 `slop_score=0`，凑出 0.15 权重让 `den>0`，绕过「无评分器」门禁，出现 PASS 100 / 99.38。
