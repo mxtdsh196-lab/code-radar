@@ -17,7 +17,7 @@ var TTL = 3000;
 function configDir() {
   try {
     if (typeof ToolPkg !== "undefined" && ToolPkg && typeof ToolPkg.getConfigDir === "function") {
-      var d = ToolPkg.getConfigDir("com.operit.code_radar");
+      var d = ToolPkg.getConfigDir();
       if (typeof d === "string" && d.length > 0) return d.replace(/\/+$/, "");
     }
   } catch (e) {}
