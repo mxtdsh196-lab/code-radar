@@ -1,0 +1,200 @@
+// ==== radar core（单一真源；dist 产物由 tools/build_pack.py 生成）====
+// SafeExec / Scope / ProjectLocator / 资源落地 / verdict 解析
+
+function crLog(m) { try { if (typeof console !== "undefined" && console.info) console.info("[cr] " + m); } catch (e) {} }
+
+function radarSq(v) {
+  return "'" + String(v).replace(/'/g, "'\\''") + "'";
+}
+var radarSqAlias = radarSq;   // 兼容旧名 q
+
+function radarSh(cmd, timeoutMs) {
+  return Tools.System.terminal.hiddenExec(cmd, { timeoutMs: timeoutMs || 60000 });
+}
+
+/**
+ * SafeExec：唯一的 shell 执行入口。
+ * argv 逐个经 sq() 引用后拼 接；allowExitCodes 之外的退出码视为失败。
+ * 失败时 stdout 不进入 prompt；调用方只拿到结构化结果。
+ */
+async function SafeExec(opt) {
+  var argv = opt.argv || [];
+  var cmd = argv.map(radarSq).join(" ");
+  var allow = opt.allowExitCodes || [0];
+  var allowStr = allow.join(",");
+  var full = cmd + "; ec=$?; echo CR_EC:$ec";
+  var r = await radarSh(full, opt.timeoutMs || 60000);
+  var out = String((r && r.output) || "");
+  var ec = 0;
+  var m = /CR_EC:(\d+)/.exec(out);
+  if (m) {
+    ec = parseInt(m[1], 10) || 0;
+    out = out.replace(/CR_EC:\d+\s*/g, "").trim();
+  }
+  return {
+    ok: allow.indexOf(ec) >= 0,
+    exitCode: ec,
+    stdout: out,
+    stderr: String((r && (r.error || r.stderr)) || "")
+  };
+}
+
+/** 带验证的文件写入（proot 侧）：exitCode + [ -s file ] 双重确认。 */
+var radarB64 = (function () {
+  var T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  return function (str) {
+    var utf8 = unescape(encodeURIComponent(String(str)));
+    var out = "";
+    for (var i = 0; i < utf8.length; i += 3) {
+      var b1 = utf8.charCodeAt(i) & 0xff;
+      var b2 = i + 1 < utf8.length ? utf8.charCodeAt(i + 1) & 0xff : 0;
+      var b3 = i + 2 < utf8.length ? utf8.charCodeAt(i + 2) & 0xff : 0;
+      out += T.charAt(b1 >> 2) + T.charAt(((b1 & 3) << 4) | (b2 >> 4));
+      out += (i + 1 < utf8.length) ? T.charAt(((b2 & 15) << 2) | (b3 >> 6)) : "=";
+      out += (i + 2 < utf8.length) ? T.charAt(b3 & 63) : "=";
+    }
+    return out;
+  };
+})();
+
+async function radarWriteFile(path, content, dir) {
+  // base64 落地：绕开 heredoc 的转义/分隔符冲突
+  var body = String(content);
+  // 宿主 JS 引擎没有 btoa：手写 base64（UTF-8 安全）
+  var b64 = radarB64(body);
+  var head = dir ? ("mkdir -p " + radarSq(dir) + " && ") : "";
+  var r = await radarSh(head + "printf %s " + radarSq(b64) + " | base64 -d > " + radarSq(path), 30000);
+  if (r && r.exitCode && r.exitCode !== 0) throw new Error("write failed: " + r.exitCode + " " + String(r.output || "").slice(0, 120));
+  var chk = await radarSh("[ -s " + radarSq(path) + " ] && echo 1 || echo 0", 5000);
+  if (String((chk && chk.output) || "").indexOf("1") < 0) throw new Error("write verify failed: " + path);
+  return true;
+}
+
+
+/** 简单字符串 hash（djb2）：用于 chatId/scope 落盘脱敏。 */
+function radarHash(str) {
+  var h = 5381;
+  var s = String(str || "");
+  for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(36);
+}
+
+// ==== 状态层：scope = packageId + chatId + projectRoot ====
+var R_STATE_DIR = null;       // ToolPkg.getLocalDataDir()/state
+var R_STATE_LOADED = false;
+var R_SCOPES = {};            // scopeKey -> {recent:[], verdicts:{}, lastEnq:{}, dir:...}
+var R_SETTINGS = { autoScore: false };
+var R_MAX_SCOPES = 64;
+
+function radarStateDir() {
+  if (R_STATE_DIR) return R_STATE_DIR;
+  try {
+    if (typeof ToolPkg !== "undefined" && ToolPkg && typeof ToolPkg.getLocalDataDir === "function") {
+      R_STATE_DIR = String(ToolPkg.getLocalDataDir()).replace(/\/+$/, "") + "/state";
+    }
+  } catch (e) {}
+  if (!R_STATE_DIR) R_STATE_DIR = "/tmp/.code_radar_state";  // 兜底：包数据目录不可用时
+  return R_STATE_DIR;
+}
+
+async function radarLoadState() {
+  if (R_STATE_LOADED) return;
+  R_STATE_LOADED = true;
+  try {
+    var d = radarStateDir();
+    var sr = await Tools.Files.read(d + "/settings.json");
+    var st = JSON.parse((sr && (sr.content || sr.text)) || "{}");
+    if (st && st.autoScore === true) R_SETTINGS.autoScore = true;
+  } catch (e) {}
+  try {
+    var cr = await Tools.Files.read(radarStateDir() + "/chats.json");
+    var o = JSON.parse((cr && (cr.content || cr.text)) || "{}");
+    if (o && typeof o === "object") {
+      for (var k in o) { if (o[k] && o[k].dir) R_SCOPES[k] = { dir: o[k].dir, at: o[k].at || 0 }; }
+    }
+  } catch (e2) {}
+}
+
+async function radarSaveState() {
+  try {
+    var d = radarStateDir();
+    // 持久化：目录锁定 + 设置；recent/verdicts 是内存态不落盘
+    var persist = {};
+    var keys = Object.keys(R_SCOPES);
+    if (keys.length > R_MAX_SCOPES) {
+      keys.sort(function (a, b) { return (R_SCOPES[a].at || 0) - (R_SCOPES[b].at || 0); });
+      for (var i = 0; i < keys.length - R_MAX_SCOPES; i++) delete R_SCOPES[keys[i]];
+    }
+    for (var j = 0; j < keys.length; j++) {
+      if (R_SCOPES[keys[j]].dir) persist[keys[j]] = { dir: R_SCOPES[keys[j]].dir, at: R_SCOPES[keys[j]].at || 0 };
+    }
+    await Tools.Files.write(d + "/chats.json", JSON.stringify(persist), false);
+  } catch (e) {}
+}
+
+function radarScope(cid, projectRoot) {
+  var key = radarHash(cid) + ":" + radarHash(projectRoot || "");
+  if (!R_SCOPES[key]) R_SCOPES[key] = { recent: [], verdicts: {}, lastEnq: {}, dir: projectRoot || "", at: Date.now() };
+  R_SCOPES[key].at = Date.now();
+  return R_SCOPES[key];
+}
+
+// ==== ProjectLocator：显式目录 > 已锁目录 > 标志物探测（≥2），失败不猜 ====
+var R_ROOT_MARKS = [".git", "README.md", "CHANGELOG.md", "manifest.json", "package.json", "pyproject.toml", "Cargo.toml", "operit-pkg", "docs"];
+
+async function radarDetectRoot(filePath) {
+  try {
+    var p = String(filePath || "");
+    var i = p.lastIndexOf("/");
+    if (i <= 0) return null;
+    var d = p.slice(0, i);
+    for (var k = 0; k < 6; k++) {
+      var names = R_ROOT_MARKS.join(" ");
+      var probe = "d=" + radarSq(d) + "; n=0; for f in " + names + "; do [ -e '$d/'$f ] && n=$((n+1)); done; echo $n";
+      var r = await radarSh(probe, 5000);
+      var n = parseInt(String((r && r.output) || "0").trim(), 10) || 0;
+      if (n >= 2) return d;
+      var j = d.lastIndexOf("/");
+      if (j <= 0) break;
+      d = d.slice(0, j);
+    }
+    return null;
+  } catch (e) { return null; }
+}
+
+/**
+ * 定位项目根：
+ *   explicitDir 存在 → {root, confidence:"explicit"}
+ *   该 chat 已锁目录 → {root, confidence:"locked"}
+ *   从文件探测     → {root, confidence:"detected"} 或 null（UNAVAILABLE，不猜）
+ */
+async function radarLocateProject(cid, explicitDir, hintFile) {
+  await radarLoadState();
+  var chatKey = radarHash(cid);
+  if (explicitDir) return { root: String(explicitDir).replace(/\/+$/, ""), confidence: "explicit" };
+  for (var k in R_SCOPES) {
+    if (k.indexOf(chatKey + ":") === 0 && R_SCOPES[k].dir) {
+      return { root: R_SCOPES[k].dir, confidence: "locked" };
+    }
+  }
+  if (hintFile) {
+    var root = await radarDetectRoot(hintFile);
+    if (root) return { root: root, confidence: "detected" };
+  }
+  return null;
+}
+
+// ==== verdict 解析（容忍 exit 1/2 的 CI 约定）====
+function radarParseVerdict(raw) {
+  function t(s) { try { var r = JSON.parse(s); if (r && r.status) return r; } catch (e) {} return null; }
+  var hit = t(String(raw || ""));
+  if (hit) return hit;
+  var lines = String(raw || "").split("\\n");
+  for (var i = lines.length - 1; i >= 0; i--) {
+    var s2 = lines[i].trim();
+    if (s2.charAt(0) !== "{") continue;
+    hit = t(s2);
+    if (hit) return hit;
+  }
+  return null;
+}
