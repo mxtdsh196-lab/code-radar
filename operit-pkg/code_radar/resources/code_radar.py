@@ -248,7 +248,7 @@ def aggregate(raw: dict, lang: str = "default") -> dict:
         "weighted": [k for k, w in weights.items() if w > 0 and (norm.get(k) or {}).get("available")],
         "unavailable_weighted": [k for k, w in weights.items() if w > 0 and not (norm.get(k) or {}).get("available")],
         "reference_only": ["codelens", "jscpd", "karpeslop", "codemetrics", "detekt", "prove", "ocr", "safety"],
-        "gates_only": ["rigour", "ailinter.secrets_found", "ailinter.critical_vulns",
+        "gates_only": ["rigour", "ailinter.secrets_found", "ailinter.critical_vulns",  # gitleaks:allow
                        "fixmyslop.fail_on_hit", "safe_anything", "detekt", "prove", "dependencies"],
         "note": "OpenCodeReview (ocr) is preview-only: neither displayed nor scored. "
                 "RevHive risk score is reference-only without LLM_API_KEY and not in the weighted total.",
