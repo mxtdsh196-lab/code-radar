@@ -228,15 +228,39 @@ def aggregate(raw: dict, lang: str = "default") -> dict:
         gates.append({"source": "issues", "reason": "critical issue marked hard_gate"})
 
     missing = raw.get("missing_dependencies") or []
+    # A collector that scanned 0 lines (e.g. FixMySlop on .txt/.sh) returns
+    # slop_score=0, which would otherwise contribute 0.15 weight and produce a
+    # bogus PASS 100. Treat empty scans as unavailable, never as a clean score.
+    fm = raw.get("fixmyslop") or {}
+    fm_empty = (fm.get("lines_scanned") == 0)
+    if fm_empty:
+        norm["fixmyslop"]["available"] = False
+        norm["fixmyslop"]["health"] = None
+        den -= weights.get("fixmyslop", 0) if norm["fixmyslop"].get("available") else 0
+        # recompute numerator/denominator cleanly from available dims only
+        num = 0.0
+        den = 0.0
+        for name, w in weights.items():
+            d = norm.get(name) or {}
+            if d.get("available") and w > 0 and isinstance(d.get("health"), (int, float)):
+                num += d["health"] * w
+                den += w
+        base_score = round(num / den, 2) if den > 0 else None
+        final_score = round(clamp(base_score - penalty), 2) if base_score is not None else None
     no_scorer = den <= 0
     if no_scorer and not gates:
         # Never report a bare FAIL when no weighted scorer produced a number.
-        gates.append({
-            "source": "dependencies",
-            "reason": "no usable weighted scorer; " +
-                      (("missing: " + ", ".join(missing) + ". " + (raw.get("install_hint") or "")) if missing
-                       else "install ailinter / fixmyslop / slop-detector / codelens / jscpd / safe-anything"),
-        })
+        non_code = any("non-code file" in str((raw.get(k) or {}).get("reason") or "")
+                       for k in raw if isinstance(raw.get(k), dict))
+        if non_code:
+            gates.append({"source": "not-scored", "reason": "non-code file: no code-quality collector applies (score intentionally null)"})
+        else:
+            gates.append({
+                "source": "dependencies",
+                "reason": "no usable weighted scorer; " +
+                          (("missing: " + ", ".join(missing) + ". " + (raw.get("install_hint") or "")) if missing
+                           else "install ailinter / fixmyslop / slop-detector / codelens / jscpd / safe-anything"),
+            })
 
     status = "BLOCKED" if gates else (
         "PASS" if final_score is not None and final_score >= 75 else
