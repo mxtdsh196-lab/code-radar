@@ -25,9 +25,9 @@
 
 ## 安装
 
-> **v2.0.0**：脚本已内嵌在包内 `resources/`，评分工具运行时解出到 `/tmp/.code_radar_pkg` 执行，**不依赖开发机项目路径**；所有外部路径经 shell 单引号安全引用，防止命令注入。
+> **v2.0.1**：脚本已内嵌在包内 `resources/`，评分工具运行时解出到 `/tmp/.code_radar_pkg` 执行，**不依赖开发机项目路径**；所有外部路径经 shell 单引号安全引用，防止命令注入。
 
-Operit 内（推荐）：从市场搜索「AI 代码评分雷达」（条目 `package-code-radar-artifact-1-8-0`（版本 2.0.0））安装，
+Operit 内（推荐）：从市场搜索「AI 代码评分雷达」（条目 `package-code-radar-artifact-1-8-0`（版本 2.0.1））安装，
 或直接导入 release 附件 `code_radar.toolpkg`，在包管理中启用。
 
 ```bash
@@ -168,6 +168,8 @@ python3 code_radar.py --input raw.json --fail-under 80 --sarif out.sarif --quiet
 | 恢复力 recovery | 0.2 | `STATE.md` 存在且含版本号与下一步（≤ 80 行） |
 
 硬门禁：版本不一致 / REQ 缺原话或验收 / sha 不匹配 / 错误复发 ≥ 2。
+详细用法见 [docs/PROCESS_RADAR.md](docs/PROCESS_RADAR.md)。
+
 台账文件：`REQ.md`（原话/理解/验收/状态/证据）、`STATE.md`（自动生成）、`AGENTS.md`（agent 入口）。
 
 ## 上游与参考
