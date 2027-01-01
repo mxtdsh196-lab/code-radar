@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1 — 2027-01-01
+
+- **非代码文件不再假高分**：原先 `.sh` / `.txt` / `.md` 上 FixMySlop 扫描 0 行却给 `slop_score=0`，凑出 0.15 权重让 `den>0`，绕过「无评分器」门禁，出现 PASS 100 / 99.38。
+- 修复两层：collect.py 对非代码扩展名直接标 `non-code file`；code_radar.py 对 `lines_scanned == 0` 的 FixMySlop 判 unavailable 并重算权重。门禁 `not-scored`，`score=null`。
+- hint 对非代码文件改为「非代码文件，不评分（不产生质量分）」，不再报「已自动评分 PASS」。
+- 实测：README.md / market-description.txt / /tmp/bigfiles.sh 均 `BLOCKED / not-scored`；good.py 仍 PASS 92.23；`--self-test 7/7`。
+
 ## 2.1.0 — 2027-01-01
 
 - **台账目录按对话固定**：从 hook payload 取 `chatId`（生命周期 `runtimeContext.chatId` / finalize `metadata.chatId`），首次写入时由 `detectProjectRoot()` 推导项目根并锁进 `.code_radar_chats.json`（chatId → dir），同对话后续写入复用该目录，不再重算。
