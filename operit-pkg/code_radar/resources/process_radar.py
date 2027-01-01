@@ -157,7 +157,35 @@ def collect_recovery(project: Path) -> dict:
             "fresh": True, "has_version": has_ver, "has_next": has_next}
 
 
+
+def discover_root(start: Path) -> Path:
+    """从给定路径往上找项目根；不认识的项目就返回原路径。
+
+    根的特征：有 .git 或（有 README/CHANGELOG 且有一个 operit-pkg / docs 目录）。
+    这样自动文档能自己落到合适目录，不用每次人工传 --project。
+    """
+    cur = start.resolve()
+    if cur.is_file():
+        cur = cur.parent
+    for _ in range(8):
+        if (cur / ".git").exists():
+            return cur
+        marks = sum(1 for n in ("README.md", "CHANGELOG.md", "manifest.json", "operit-pkg", "docs")
+                    if (cur / n).exists())
+        if marks >= 2:
+            return cur
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    return start
+
+
+def state_path(root: Path) -> Path:
+    """STATE.md 优先放项目根；根下如果已有 docs/ 就把非入口类文档放 docs/。"""
+    return root / "STATE.md"
+
 def write_state(project: Path) -> str:
+    project = discover_root(project)
     vers = find_versions(project)
     sha = artifact_sha(project)
     ledger = project / "REQ.md"
@@ -182,11 +210,12 @@ def write_state(project: Path) -> str:
     out.append("## 恢复读法")
     out.append("1. 读本文件 → 2. REQ.md 末尾 3 条 → 3. 干活")
     text = "\n".join(out) + "\n"
-    (project / "STATE.md").write_text(text, encoding="utf-8")
+    (state_path(project)).write_text(text, encoding="utf-8")
     return text
 
 
 def aggregate(project: Path, log_path: Path | None) -> dict:
+    project = discover_root(project)
     fid = collect_fidelity(project)
     eff = collect_efficiency(project, log_path)
     rec = collect_recovery(project)
