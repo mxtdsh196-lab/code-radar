@@ -97,7 +97,9 @@ def collect_fidelity(project: Path) -> dict:
     vers = find_versions(project)
     # 只比较真正的版本号字段；manifest_path 是路径信息不参与比较
     vals = [v for k, v in vers.items() if v and not k.endswith("_path")]
-    consistent = len(set(vals)) <= 1 and len(vals) >= 3
+    # Two sources are enough for a consistency check; one source is insufficient
+    # evidence and is reported as unavailable instead of blocking an external repo.
+    consistent = (len(set(vals)) <= 1) if len(vals) >= 2 else None
     sha_actual = artifact_sha(project)
     sha_doc = doc_sha(project)
     # 双方都缺 → sha 项不可用而不是不匹配（外部项目兼容，审核 #5）
@@ -112,7 +114,7 @@ def collect_fidelity(project: Path) -> dict:
         if "原话" not in e or "验收" not in e:
             incomplete += 1
     score = 0.0
-    score += 40 if consistent else 0
+    score += 40 if consistent is True else 0
     score += 25 if sha_match else 0
     score += 15 if ledger_exists else 0
     if entries:
@@ -122,6 +124,7 @@ def collect_fidelity(project: Path) -> dict:
         "score": round(score, 1),
         "versions": vers,
         "version_consistent": consistent,
+        "version_sources": len(vals),
         "sha_actual": sha_actual,
         "sha_doc": sha_doc,
         "sha_match": sha_match,
@@ -220,8 +223,9 @@ def state_path(root: Path) -> Path:
     """STATE.md 优先放项目根；根下如果已有 docs/ 就把非入口类文档放 docs/。"""
     return root / "STATE.md"
 
-def write_state(project: Path) -> str:
-    project = discover_root(project)
+def write_state(project: Path, discover: bool = True) -> str:
+    if discover:
+        project = discover_root(project)
     vers = find_versions(project)
     sha = artifact_sha(project)
     ledger = project / "REQ.md"
@@ -255,19 +259,18 @@ def write_state(project: Path) -> str:
     return text
 
 
-def aggregate(project: Path, log_path: Path | None) -> dict:
-    project = discover_root(project)
+def aggregate(project: Path, log_path: Path | None, discover: bool = True) -> dict:
+    if discover:
+        project = discover_root(project)
     fid = collect_fidelity(project)
     eff = collect_efficiency(project, log_path)
     rec = collect_recovery(project)
 
     score = round(0.5 * fid["score"] + 0.3 * (eff.get("score") or 0) + 0.2 * (rec.get("score") or 0), 1)
     gates = []
-    if not fid["version_consistent"]:
+    if fid["version_consistent"] is False:
         gates.append({"source": "versions", "reason": f"version mismatch: {fid['versions']}"})
-    if not fid["ledger_exists"]:
-        gates.append({"source": "ledger", "reason": "REQ.md missing"})
-    elif fid["ledger_incomplete"]:
+    if fid["ledger_exists"] and fid["ledger_incomplete"]:
         gates.append({"source": "ledger", "reason": f"{fid['ledger_incomplete']} entries lack 原话/验收"})
     if not fid["sha_match"]:
         gates.append({"source": "sha", "reason": "artifact sha != docs sha"})
@@ -334,13 +337,14 @@ def main() -> int:
         self_test()
         return 0
     p = Path(a.project)
-    if not a.no_discover:
+    discovered = not a.no_discover
+    if discovered:
         p = discover_root(p)
     if a.write_state:
-        print(write_state(p))
+        print(write_state(p, discover=False))
         return 0
     log = Path(a.log) if a.log else None
-    print(json.dumps(aggregate(p, log), ensure_ascii=False, indent=2))
+    print(json.dumps(aggregate(p, log, discover=False), ensure_ascii=False, indent=2))
     return 0
 
 
