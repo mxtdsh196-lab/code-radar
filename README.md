@@ -2,7 +2,7 @@
 
 给 AI 写代码打综合分：13 个采集器各自输出结构化结果，归一化加权 + 硬门禁，得到一个 0-100 的健康分。
 
-写完代码后自动提示，不靠手打 prompt。包形态是 Operit ToolPkg：改文件后在下一轮消息前自动附上 `<code_radar_hint>`，同时暴露 `code_radar_score` 工具让 AI 自己跑。
+改动文件后自动提示，可主动调用评分出分，不靠手打 prompt。包形态是 Operit ToolPkg：改文件后在下一轮消息前自动附上 `<code_radar_hint>`，同时暴露 `code_radar_score` 工具让 AI 自己跑。
 
 ```
 改代码 ──► 采集 13 个工具 ──► 归一化（同向化）──► 门禁 ──► 加权 ──► verdict JSON
@@ -125,6 +125,23 @@ operit-pkg/        Operit ToolPkg：自动提示钩子 + code_radar_score 工具
 calibrate/          权重校准：语料生成 + 结果 + CALIBRATION.md
 research/           外部项目调研（GitHub 全量扫描，448 候选）
 ```
+
+## 依赖与 CI 示例
+
+```bash
+# 本机固定版本，不自动下载；缺失的采集器标 available=false 并给出提示
+ailinter check <path> --format json
+fixmyslop scan <path> -f json
+slop-detector --json <path>
+codelens health -f json --health-model v2 <path>
+jscpd <path> --min-lines 3 --min-tokens 10 --reporters json --output /tmp/cr_jscpd
+safe-anything --offline --json --fail-on never <path>
+
+# CI：低于阈值 exit 1，硬门禁 exit 2，附 SARIF
+python3 code_radar.py --input raw.json --fail-under 80 --sarif out.sarif --quiet
+```
+
+`verdict.scoring` 明确列出计分项（`weighted`）、参考项（`reference_only`，含 OpenCodeReview 预览与 RevHive）与门禁项（`gates_only`）。单文件评分跳过仓库级 `rigour`，不因同仓库其他文件的问题被拦下。
 
 ## 注意事项
 
