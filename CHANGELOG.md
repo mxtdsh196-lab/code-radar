@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.3 — 2027-01-01
+
+按市场审核 8 条逐项修复：
+
+- **版本对齐**：manifest / GitHub Release / 市场提交版本统一为 `1.9.3`。
+- **相对路径解析**：评分工具不 cd 到脚本目录，先把 `target`/`proveBefore` 按 hiddenExec 真实 cwd 解析成绝对路径并 `test -e`，不存在直接提示。
+- **缺依赖显式提示**：`collect.py` 记录 `missing_dependencies`；聚合层在无可用加权器时不再静默 FAIL，改为 `BLOCKED` + `dependencies` 门禁并给出安装命令与 CI 示例。
+- **简介口径**：市场与包内文案统一改为「改动后自动提示，可主动调用评分」，明确改文件后只出提示、调用工具才出分。
+- **禁止自动下载**：移除 `npx --yes karpeslop@latest`；只跑本机已安装的固定版本，扫描在临时副本中完成，绝不覆盖项目里的 `ai-slop-report.json`。
+- **单文件范围**：单文件评分跳过仓库级 `rigour review`，其他文件的问题不会拦下本次评分。
+- **加载竞态**：共享单次 `LOAD_PROMISE`，两个脚本全部写完才标记就绪。
+- **计分口径透明**：verdict 增加 `scoring`，明列 `weighted` / `reference_only` / `gates_only`，注明 OpenCodeReview 只做预览、不展示不计分，RevHive 无 key 不计入总分。
 ## 1.9.2 — 2027-01-01
 
 - 版本号三方统一：manifest / GitHub Release / 市场条目版本均为 `1.9.2`。功能与 1.9.0 一致，仅 manifest version 递增以消除市场版本冲突。
