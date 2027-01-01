@@ -40,14 +40,33 @@ def _read(p: Path) -> str:
         return ""
 
 
+def _find_any(project: Path, patterns) -> Path | None:
+    """First existing file matching any glob (审核 #5：允许项目有自己的发行文件)."""
+    for pat in patterns:
+        hits = sorted(project.glob(pat))
+        if hits:
+            return hits[0]
+    return None
+
+
 def find_versions(project: Path) -> dict:
+    """Discover the project's OWN version files instead of assuming this
+    plugin's layout. Supports operit manifests, package.json, pyproject,
+    Cargo.toml."""
     out = {}
-    manifest = project / "operit-pkg/code_radar/manifest.json"
-    if manifest.is_file():
+    man = _find_any(project, ["operit-pkg/*/manifest.json", "manifest.json",
+                              "package.json", "pyproject.toml", "Cargo.toml"])
+    if man and man.is_file():
         try:
-            out["manifest"] = json.loads(_read(manifest)).get("version")
+            txt = _read(man)
+            if man.suffix == ".json":
+                out["manifest"] = json.loads(txt).get("version")
+            else:
+                m = re.search(r"version\s*=\s*[\"']([^\"']+)[\"']", txt)
+                out["manifest"] = m.group(1) if m else None
         except ValueError:
             out["manifest"] = None
+        out["manifest_path"] = str(man)
     cl = _read(project / "CHANGELOG.md")
     m = re.search(r"^##\s+(\d+\.\d+\.\d+)", cl, re.M)
     out["changelog"] = m.group(1) if m else None
@@ -61,9 +80,10 @@ def find_versions(project: Path) -> dict:
 
 
 def artifact_sha(project: Path) -> str | None:
-    art = project / "operit-pkg/artifacts/code_radar.toolpkg"
-    if not art.is_file():
-        return None
+    art = _find_any(project, ["operit-pkg/artifacts/*.toolpkg", "dist/*.tar.gz",
+                              "dist/*.zip", "dist/*.whl"])
+    if not art or not art.is_file():
+        return None  # 项目没有发行制品：sha 项不可用，不算失败
     return hashlib.sha256(art.read_bytes()).hexdigest()
 
 
@@ -75,11 +95,13 @@ def doc_sha(project: Path) -> str | None:
 
 def collect_fidelity(project: Path) -> dict:
     vers = find_versions(project)
-    vals = [v for v in vers.values() if v]
+    # 只比较真正的版本号字段；manifest_path 是路径信息不参与比较
+    vals = [v for k, v in vers.items() if v and not k.endswith("_path")]
     consistent = len(set(vals)) <= 1 and len(vals) >= 3
     sha_actual = artifact_sha(project)
     sha_doc = doc_sha(project)
-    sha_match = (sha_actual is not None and sha_doc == sha_actual)
+    # 双方都缺 → sha 项不可用而不是不匹配（外部项目兼容，审核 #5）
+    sha_match = (sha_actual is None and sha_doc is None) or (sha_actual is not None and sha_doc == sha_actual)
     ledger = project / "REQ.md"
     ledger_exists = ledger.is_file()
     entries = []
@@ -109,6 +131,19 @@ def collect_fidelity(project: Path) -> dict:
     }
 
 
+def _err_category(sig: str) -> str:
+    """Map a normalized error signature to a stable category (no raw log text)."""
+    if "is not defined" in sig: return "undefined-reference"
+    if "Traceback" in sig: return "python-exception"
+    if "exitCode" in sig: return "nonzero-exit"
+    if "SyntaxError" in sig: return "syntax-error"
+    if "IndentationError" in sig: return "indentation-error"
+    if "ModuleNotFoundError" in sig: return "missing-module"
+    if "NameError" in sig: return "name-error"
+    if "Error executing" in sig: return "command-execution"
+    return "other"
+
+
 def collect_efficiency(project: Path, log_path: Path | None) -> dict:
     if not log_path or not log_path.is_file():
         return {"available": False, "reason": "no toolpkg.log"}
@@ -134,8 +169,9 @@ def collect_efficiency(project: Path, log_path: Path | None) -> dict:
         "calls": len(calls),
         "error_signatures": len(err_sigs),
         "error_recurrence": recurrence,
+        # 只返回错误类别与次数，不带日志原文（审核 #7）
         "top_errors": [
-            {"sig": k, "count": len(v)} for k, v in
+            {"category": _err_category(k), "count": len(v)} for k, v in
             sorted(err_sigs.items(), key=lambda kv: -len(kv[1]))[:5] if len(v) >= 2
         ],
     }
@@ -210,7 +246,12 @@ def write_state(project: Path) -> str:
     out.append("## 恢复读法")
     out.append("1. 读本文件 → 2. REQ.md 末尾 3 条 → 3. 干活")
     text = "\n".join(out) + "\n"
-    (state_path(project)).write_text(text, encoding="utf-8")
+    sp = state_path(project)
+    sp.write_text(text, encoding="utf-8")
+    # 写入后读回校验：失败抛错而不是假装成功
+    back = _read(sp)
+    if back != text:
+        raise RuntimeError("STATE.md write verification failed")
     return text
 
 
@@ -285,12 +326,16 @@ def main() -> int:
     ap.add_argument("--project", default=".")
     ap.add_argument("--log", default=None)
     ap.add_argument("--write-state", action="store_true")
+    ap.add_argument("--no-discover", action="store_true",
+                    help="caller passed an explicit project dir; do not re-discover upward")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         self_test()
         return 0
     p = Path(a.project)
+    if not a.no_discover:
+        p = discover_root(p)
     if a.write_state:
         print(write_state(p))
         return 0
