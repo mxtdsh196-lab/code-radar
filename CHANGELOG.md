@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 — 2027-01-01
+
+- **台账目录按对话固定**：从 hook payload 取 `chatId`（生命周期 `runtimeContext.chatId` / finalize `metadata.chatId`），首次写入时由 `detectProjectRoot()` 推导项目根并锁进 `.code_radar_chats.json`（chatId → dir），同对话后续写入复用该目录，不再重算。
+- **AI 可自定位置**：`process_radar_score` 新增 `dir` 参数（与 `project` 等价），AI 可自行指定台账目录。
+- 跨项目兼容：项目不在 `projects/` 下也能按自身标志物（.git / README / CHANGELOG / manifest / operit-pkg / docs）定位。
+- 实测：本对话 chatId `a9e29f6e…` 首次锁定到 code-radar 根，第二次写入无重复锁定。
+
 ## 2.0.3 — 2027-01-01
 
 - `process_radar_score` 加载脚本增加 `[proc_auto]` 日志：resource 路径、失败原因；定位到“Terminal session already has a command in progress”是失败主因（工具调用与终端会话争用）。
