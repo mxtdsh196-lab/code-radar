@@ -97,18 +97,37 @@ function ensureScripts() {
   return LOAD_PROMISE;
 }
 
-/** 在 hiddenExec 的真实 cwd 下把相对路径转成绝对路径；不存在直接返回 null。 */
+/**
+ * 解析 target：
+ * 1) proot 侧直接存在 → 用绝对路径；
+ * 2) 相对路径 → 按 hiddenExec 真实 cwd realpath；
+ * 3) VFS 路径（write_file 写入的 /operitapp/outputs/...，proot 看不到）→
+ *    从 VFS 读出内容，落到 RADAR_DIR 的临时副本（保留扩展名供语言路由）。
+ * 返回 { path, temp }，temp=true 时调用方用完需删。
+ */
 async function resolveTarget(t) {
-  if (t.charAt(0) === "/") {
-    var r = await sh("test -e " + q(t) + " && echo 1 || echo 0", 5000);
-    return (r && String(r.output || "").indexOf("1") >= 0) ? t : null;
+  var r = await sh("test -e " + q(t) + " && echo 1 || echo 0", 5000);
+  if (r && String(r.output || "").indexOf("1") >= 0) {
+    if (t.charAt(0) === "/") return { path: t, temp: false };
+    var r2 = await sh("realpath " + q(t) + " 2>/dev/null || true", 5000);
+    var abs = String((r2 && r2.output) || "").trim().split("\n").pop().trim();
+    return (abs.charAt(0) === "/") ? { path: abs, temp: false } : null;
   }
-  var r2 = await sh("pwd && realpath " + q(t) + " 2>/dev/null || true", 5000);
-  var lines = String((r2 && r2.output) || "").trim().split("\n");
-  var abs = (lines[lines.length - 1] || "").trim();
-  if (!abs || abs.charAt(0) !== "/") return null;
-  var r3 = await sh("test -e " + q(abs) + " && echo 1 || echo 0", 5000);
-  return (r3 && String(r3.output || "").indexOf("1") >= 0) ? abs : null;
+  try {
+    if (typeof Tools !== "undefined" && Tools.Files && typeof Tools.Files.read === "function") {
+      var v = await Tools.Files.read(t);
+      var src = (v && (v.content || v.text));
+      if (typeof src === "string" && src.length > 0) {
+        var base = String(t).split("/").pop() || "target.txt";
+        var safe = base.replace(/[^A-Za-z0-9._-]/g, "_");
+        var tempPath = RADAR_DIR + "/vfs_" + Date.now() + "_" +
+                       Math.floor(Math.random() * 1000000000) + "_" + safe;
+        await writeProotFile(tempPath, src);
+        return { path: tempPath, temp: true };
+      }
+    }
+  } catch (e) {}
+  return null;
 }
 
 function wrap(p) {
@@ -123,47 +142,58 @@ function sh(cmd, timeoutMs) {
   return Tools.System.terminal.hiddenExec(cmd, { timeoutMs: timeoutMs || 60000 });
 }
 
-function parseVerdict(raw) {
-  try {
-    var r = JSON.parse(raw);
-    if (r && r.status) return r;
-  } catch (e) {}
-  // 取最后一行 JSON（脚本可能夹带其他输出）
-  var lines = String(raw || "").split("\n");
-  for (var i = lines.length - 1; i >= 0; i--) {
-    var s = lines[i].trim();
-    if (s.charAt(0) !== "{") continue;
+var parseVerdict = (function () {
+  function tryJSON(raw) {
     try {
-      var o = JSON.parse(s);
-      if (o && o.status) return o;
-    } catch (e2) {}
+      var r = JSON.parse(raw);
+      if (r && r.status) return r;
+    } catch (e) {}
+    return null;
   }
-  return null;
-}
+  return function (raw) {
+    var hit = tryJSON(raw);
+    if (hit) return hit;
+    var lines = String(raw || "").split("\n");
+    for (var i = lines.length - 1; i >= 0; i--) {
+      var s = lines[i].trim();
+      if (s.charAt(0) !== "{") continue;
+      hit = tryJSON(s);
+      if (hit) return hit;
+    }
+    return null;
+  };
+})();
 
 async function runScore(target, args) {
   var t = String(target || "").trim();
   if (!t) return { success: false, message: "target 为空：请传入文件或目录路径" };
 
-  var abs = await resolveTarget(t);
-  if (!abs) {
+  var resolved = await resolveTarget(t);
+  if (!resolved) {
     return {
       success: false,
       message: "目标不存在：" + t + "。相对路径按当前工作目录解析；请确认路径或使用绝对路径。",
       target: t
     };
   }
+  var abs = resolved.path;
 
   var ready = await ensureScripts();
-  if (!ready) return { success: false, message: "脚本资源没有加载成功" };
+  if (!ready) {
+    if (resolved.temp) { try { await sh("rm -f " + q(abs), 5000); } catch (e) {} }
+    return { success: false, message: "脚本资源没有加载成功" };
+  }
 
   var out = "/tmp/cr_score_" + Date.now() + ".json";
   var before = String((args && args.proveBefore) || "").trim();
   var proveArg = "";
   if (before) {
-    var beforeAbs = await resolveTarget(before);
-    if (!beforeAbs) return { success: false, message: "proveBefore 快照不存在：" + before };
-    proveArg = " --prove-before " + q(beforeAbs);
+    var b = await resolveTarget(before);
+    if (!b) {
+      if (resolved.temp) { try { await sh("rm -f " + q(abs), 5000); } catch (e) {} }
+      return { success: false, message: "proveBefore 快照不存在：" + before };
+    }
+    proveArg = " --prove-before " + q(b.path);
   }
   // 不 cd 到脚本目录，保证相对路径已按 hiddenExec 真实 cwd 解析
   var cmd = "python3 " + q(COLLECT_PY) + " " + q(abs) + proveArg +
@@ -175,6 +205,7 @@ async function runScore(target, args) {
   var verdict = parseVerdict(raw);
 
   try { await sh("rm -f " + q(out), 5000); } catch (e) {}
+  if (resolved.temp) { try { await sh("rm -f " + q(abs), 5000); } catch (e) {} }
 
   if (!verdict) {
     return {
