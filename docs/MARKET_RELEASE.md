@@ -135,9 +135,7 @@ Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS。
 
 ---
 
-代码开源：https://github.com/mxtdsh196-lab/code-radar
-Bug 和需求欢迎提 issue。
-```
+代码开源：https://github.com/mxtdsh196-lab/code-radar```
 
 ---
 
