@@ -1,5 +1,32 @@
 # Changelog
 
+## 3.1.19 — 2027-01-01
+
+收尾清理：去除生命周期诊断占位记录；`/radar status` 的“最近一次自动评分”只显示真实结果。修复：`radarLocateProject` 缺失导致钩子全静默失败、`inProjectRoot` 缺失导致跨项目后台打分、配置目录 owner 不一致，均已在本轮修复。
+
+## 3.1.18 — 2027-01-01
+
+- **修复 3.1.8~3.1.13 自动打分全静默失效**：`radarLocateProject` 函数在 core.js 重构时漏写，`onToolLifecycle` 每次调用抛 `ReferenceError` 并被 catch 吞掉。已补回并通过 `/radar status` 端到端验证。
+- 修复 `recent`/`verdicts` 在 `onPromptFinalize`（无 hintFile 导致 root 未知）时读错 scope 的问题：改为聚合该 chatId 下所有 scope。
+
+## 3.1.8 — 2027-01-01
+
+- `/radar status` 显示最近一次自动评分结果（path/status/score/gates/时间），落盘 `last_verdict.json`。
+
+## 3.1.7 — 2027-01-01
+
+- 修复项目根探测失效（导致锁不住项目根、后台评分永远跳过）：`radarDetectRoot` 弃用带嵌套引号的 shell for 循环（`'$d/'$f` 把 `$d` 变字面量，实测计数为 0），改为 SafeExec 逐标志物 `test -e`。
+- 移除临时诊断代码。
+
+## 3.1.5 — 2027-01-01
+
+- `/radar status` 附带 `[diag]` 运行计数（临时诊断用）。
+
+## 3.1.4 — 2027-01-01
+
+- 恢复自动评分的项目范围限制 `inProjectRoot()`：开启自动打分后，只评当前锁定项目根下的文件（v3 重写时漏掉）。
+- 配置目录统一 `getConfigDir()`（不带参，owner 为 toolPkgId），消除 hook 与 UI 模块在不同 owner 上下文下读到两份配置的风险。
+
 ## 3.1.3 — 2027-01-01
 
 - 新增斜杠命令 `/radar [status|on|off]`：命令行直接开关自动打分（同一 config.json），可脚本化操作控制台设置。
