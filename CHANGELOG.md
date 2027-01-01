@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 — 2027-01-01
+
+- **自动文档自寻项目根**：`discover_root()` 从传入路径往上找（有 `.git` 或有 ≥2 个标志物：README/CHANGELOG/manifest.json/operit-pkg/docs）。传子目录 `operit-pkg/code_radar/packages` 或文件 `docs/PROCESS_RADAR.md` 都能正确落到项目根。
+- `STATE.md` 用 `state_path()` 写到根；aggregate 也先解析根再算。实测：传 `packages/` 与 `docs/PROCESS_RADAR.md` 均输出根状态。
+
 ## 2.0.0 — 2027-01-01
 
 - **新增过程维度（v2.0）**：新子包 `process_radar_score` + `resources/process_radar.py`，三维 保真度 0.5 / 效率 0.3 / 恢复力 0.2，带硬门禁（版本不一致 / REQ 缺原话 / sha 不一 / 错误复发≥2）。
