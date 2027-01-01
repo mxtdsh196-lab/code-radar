@@ -98,14 +98,19 @@ function radarStateDir() {
 }
 
 async function radarLoadState() {
-  if (R_STATE_LOADED) return;
+  var firstTime = !R_STATE_LOADED;
   R_STATE_LOADED = true;
   try {
-    var d = radarStateDir();
-    var sr = await Tools.Files.read(d + "/settings.json");
-    var st = JSON.parse((sr && (sr.content || sr.text)) || "{}");
-    if (st && st.autoScore === true) R_SETTINGS.autoScore = true;
-  } catch (e) {}
+    if (typeof __RADAR_CFG_LOAD__ === "function") {
+      var cfg = await __RADAR_CFG_LOAD__(false);
+      R_SETTINGS.autoScore = cfg.autoScore === true;
+      R_SETTINGS.processWatch = cfg.processWatch !== false;
+      R_SETTINGS.nonCodeHint = cfg.nonCodeHint === true;
+      R_SETTINGS.scoreMax = cfg.scoreMax || 3;
+      R_SETTINGS.showGatesReason = cfg.showGatesReason !== false;
+    }
+  } catch (e0) {}
+  if (!firstTime) return;
   try {
     var cr = await Tools.Files.read(radarStateDir() + "/chats.json");
     var o = JSON.parse((cr && (cr.content || cr.text)) || "{}");
