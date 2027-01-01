@@ -1,23 +1,41 @@
 "use strict";
-// code-radar：工具执行完后记下「刚改了哪个文件」，下一轮发消息前注入提示。
+// code-radar hook：记录刚写入的文件 →（可选）后台评分 → 下一轮发消息前注入提示。
 //
 // 关键约束（Operit2 源码 ToolPkgToolLifecycleBridge.rs 确认）：
-//   only tool_call_intercept 阶段会 decode_intercept_result()，返回值非法就报
-//   "Tool lifecycle interception action must be exactly allow or block" 并拒掉工具。
-//   其他阶段（tool_execution_result / tool_execution_finished / ...）返回值被忽略。
-//   → 所以 intercept 阶段一律 return undefined，只处理 result 阶段。
+//   只有 tool_call_intercept 阶段会 decode_intercept_result()，返回值非法就报
+//   "Tool lifecycle interception action must be exactly allow or block"。
+//   → intercept 阶段一律 return undefined，只处理 result 阶段。
+//
+// 2.2 市场审核修复：
+//   1) 按对话隔离：RECENT/VERDICTS/队列全部以 chatId 为键；取不到 chatId 直接跳过。
+//   2) 默认只提示不自动评分（.code_radar_settings.json 里 autoScore=true 才开启）。
+//   3) 后台脚本必须全部写入并验证非空才算就绪；并发共享同一次准备。
+//   4) 项目根探测失败不回退到文件所在子目录（避免台账锁进子目录）。
 
 var WATCH = ["write_file", "edit_file", "create_file", "apply_file", "write_file_binary"];
 var PATH_KEYS = ["path", "file_path", "filePath"];
 var TERM_WATCH = ["execute_in_terminal_session", "execute_in_terminal_session_streaming",
                   "execute_hidden_terminal_command", "terminal_observe", "term_exec", "terminal"];
 var SHELL_PATH = /(?:\.{0,2}\/)?[\w.\-/]+\.(?:py|js|jsx|ts|tsx|mjs|cjs|json|md|txt|kt|kts|java|c|cpp|h|hpp|rs|go|rb|php|sh|yaml|yml|toml|css|scss|html|vue|svelte)/g;
-var RECENT = [];            // [{path, at}] 最近写过的文件，内存态
-var LAST_CHAT_ID = "";       // 最近一次 prompt finalize 的 chatId
-var CHAT_CFG = {};           // chatId -> {dir, debug}
-function cfg(id) { return CHAT_CFG[id] || {}; }
 var MAX_KEEP = 8;
-var FRESH_MS = 10 * 60 * 1000;   // 10 分钟内算「刚改的」
+var FRESH_MS = 10 * 60 * 1000;
+
+// ==== 按对话隔离的状态 ====
+var CHATS = {};            // chatId -> {recent:[{path,at}], verdicts:{path:v}, lastEnq:{path:ts}}
+function chat(cid) {
+  if (!CHATS[cid]) CHATS[cid] = { recent: [], verdicts: {}, lastEnq: {} };
+  return CHATS[cid];
+}
+
+var CHAT_CFG = {};         // chatId -> {dir, at}  台账目录（本对话固定）
+var SETTINGS = { autoScore: false };
+var SETTINGS_PATH = "/storage/emulated/0/Download/Operit/.code_radar_settings.json";
+var CHAT_MAP_PATH = "/storage/emulated/0/Download/Operit/.code_radar_chats.json";
+var CHAT_MAP_LOADED = false;
+
+function alog(msg) {
+  try { if (typeof console !== "undefined" && console.info) console.info("[cr_auto] " + msg); } catch (e) {}
+}
 
 // 把 package_proxy 这类壳拆一层：toolName=package_proxy 时，真工具在 params.tool_name / params.params 里
 function unwrap(name, params) {
@@ -30,7 +48,6 @@ function unwrap(name, params) {
       params = ip || {};
     }
   } catch (e) {}
-  // super_admin:terminal / terminal_enhancer:term_exec -> 取最后一个 : 之后的裸名
   try {
     var bare = String(name || "");
     var cut = bare.lastIndexOf(":");
@@ -40,7 +57,7 @@ function unwrap(name, params) {
 }
 
 // 终端命令里是否真在写文件；只认明显的写入形态，宁可少记也不乱记
-var SHELL_WRITE_HINT = /(?:>>?|tee|sed\s+-i|cp|mv|touch|patch|install|<<\s*'?[A-Z_]+'?)/;
+var SHELL_WRITE_HINT = /(?:>>?|\btee\b|\bsed\s+-i|\bcp\b|\bmv\b|\btouch\b|\bpatch\b|\binstall\b|<<\s*'?[A-Z_]+'?)/;
 function shellTouched(params) {
   var out = [];
   try {
@@ -52,7 +69,6 @@ function shellTouched(params) {
     var m, seen = {};
     while ((m = SHELL_PATH.exec(cmd)) !== null) {
       var path = m[0];
-      // 排除 URL 残留和命令片段（如 //raw.githubusercontent.com/x/README.md）
       if (path.indexOf("//") === 0) continue;
       if (/\.(?:com|org|net|io|dev)\//.test(path)) continue;
       if (path.charAt(0) !== "/") {
@@ -86,14 +102,12 @@ function sq(v) {
 
 async function fileExists(path) {
   if (!path) return false;
-  // 先用文件接口（VFS）检查；write_file 写的文件在这里
   try {
     if (typeof Tools !== "undefined" && Tools.Files && typeof Tools.Files.exists === "function") {
       var v = await Tools.Files.exists(path);
       if (v && v.exists) return true;
     }
   } catch (e) {}
-  // 终端写入的文件只在 proot 侧，VFS 看不到：用单引号安全引用后再探测
   try {
     if (typeof Tools !== "undefined" && Tools.System && Tools.System.terminal
         && typeof Tools.System.terminal.hiddenExec === "function") {
@@ -103,47 +117,46 @@ async function fileExists(path) {
       if (out.indexOf("1") >= 0) return true;
     }
   } catch (e2) {}
-  return false;   // 两处都没看到 → 不记（不给不存在的路径）
+  return false;
 }
 
-async function remember(path) {
+async function remember(cid, path) {
   try {
+    if (!cid || !path) return;
     var alive = await fileExists(path);
     if (!alive) return;
-    RECENT = RECENT.filter(function (x) { return x.path !== path; });
-    RECENT.push({ path: path, at: Date.now() });
-    if (RECENT.length > MAX_KEEP) RECENT = RECENT.slice(-MAX_KEEP);
+    var c = chat(cid);
+    c.recent = c.recent.filter(function (x) { return x.path !== path; });
+    c.recent.push({ path: path, at: Date.now() });
+    if (c.recent.length > MAX_KEEP) c.recent = c.recent.slice(-MAX_KEEP);
   } catch (e) {}
 }
 
-async function freshPaths() {
+async function freshPaths(cid) {
   try {
+    if (!cid) return [];
     var now = Date.now();
+    var c = chat(cid);
     var out = [];
-    for (var i = RECENT.length - 1; i >= 0; i--) {
-      if (now - RECENT[i].at > FRESH_MS) continue;
-      var alive = await fileExists(RECENT[i].path);
+    for (var i = c.recent.length - 1; i >= 0; i--) {
+      if (now - c.recent[i].at > FRESH_MS) continue;
+      var alive = await fileExists(c.recent[i].path);
       if (!alive) continue;
-      out.push(RECENT[i].path);
+      out.push(c.recent[i].path);
       if (out.length >= 3) break;
     }
     return out;
   } catch (e) { return []; }
 }
 
-
-// ==== 自动评分：检测到写入后后台跑真实评分，verdict 注入下一轮 hint ====
-var SCORE_QUEUE = [];
+// ==== 自动评分（默认关闭；.code_radar_settings.json 的 autoScore=true 开启）====
+var SCORE_QUEUE = [];      // [{cid, path}]
 var SCORING_NOW = false;
-var VERDICTS = {};   // path -> {status, score, gates, at}
 var AUTO_DIR = "/tmp/.code_radar_main";
 var AUTO_COLLECT = "";
 var AUTO_RADAR = "";
 var AUTO_READY = false;
-
-function alog(msg) {
-  try { if (typeof console !== "undefined" && console.info) console.info("[cr_auto] " + msg); } catch (e) {}
-}
+var AUTO_PROMISE = null;
 
 async function writeMainFile(path, content) {
   var delim = "CR_MAIN_" + Date.now() + "_" + Math.floor(Math.random() * 1000000000);
@@ -153,31 +166,42 @@ async function writeMainFile(path, content) {
   await Tools.System.terminal.hiddenExec(cmd, { timeoutMs: 20000 });
 }
 
-async function ensureAutoScripts() {
-  if (AUTO_READY) return true;
-  try {
-    if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") return false;
-    var vC = await ToolPkg.readResource("collect_py", "collect.py");
-    var vR = await ToolPkg.readResource("code_radar_py", "code_radar.py");
-    if (!vC || !vR) return false;
-    var c1 = await Tools.Files.read(vC);
-    var c2 = await Tools.Files.read(vR);
-    var s1 = (c1 && (c1.content || c1.text)) || "";
-    var s2 = (c2 && (c2.content || c2.text)) || "";
-    if (!s1 || !s2) return false;
-    AUTO_COLLECT = AUTO_DIR + "/collect.py";
-    AUTO_RADAR = AUTO_DIR + "/code_radar.py";
-    await writeMainFile(AUTO_COLLECT, s1);
-    await writeMainFile(AUTO_RADAR, s2);
-    AUTO_READY = true;
-    return true;
-  } catch (e) { alog("ensure fail: " + e); return false; }
+/** 并发共享同一次准备；全部脚本写入且验证非空才算就绪。 */
+function ensureAutoScripts() {
+  if (AUTO_READY) return Promise.resolve(true);
+  if (AUTO_PROMISE) return AUTO_PROMISE;
+  AUTO_PROMISE = (async function () {
+    try {
+      if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") { alog("no readResource"); return false; }
+      var vC = await ToolPkg.readResource("collect_py", "collect.py");
+      var vR = await ToolPkg.readResource("code_radar_py", "code_radar.py");
+      if (!vC || !vR) { alog("readResource empty"); return false; }
+      var c1 = await Tools.Files.read(vC);
+      var c2 = await Tools.Files.read(vR);
+      var s1 = (c1 && (c1.content || c1.text)) || "";
+      var s2 = (c2 && (c2.content || c2.text)) || "";
+      if (!s1 || !s2) { alog("resource content empty"); return false; }
+      AUTO_COLLECT = AUTO_DIR + "/collect.py";
+      AUTO_RADAR = AUTO_DIR + "/code_radar.py";
+      await writeMainFile(AUTO_COLLECT, s1);
+      await writeMainFile(AUTO_RADAR, s2);
+      // 验证两个脚本都已落盘且非空
+      var chk = await Tools.System.terminal.hiddenExec(
+        "[ -s " + sq(AUTO_COLLECT) + " ] && [ -s " + sq(AUTO_RADAR) + " ] && echo 1 || echo 0", { timeoutMs: 5000 });
+      var ok = String((chk && chk.output) || "").indexOf("1") >= 0;
+      if (!ok) { alog("script verify failed"); return false; }
+      AUTO_READY = true;
+      alog("scripts ready and verified");
+      return true;
+    } catch (e) { alog("ensure fail: " + e); return false; }
+    finally { AUTO_PROMISE = null; }
+  })();
+  return AUTO_PROMISE;
 }
 
 async function scoreOne(path) {
   var out = "/tmp/cr_auto_" + Date.now() + ".json";
   // code_radar.py 的 CI 约定：FAIL exit 1、BLOCKED exit 2 —— 是正常输出不是失败。
-  // 末尾 ; true 屏蔽退出码，verdict 一律从 stdout JSON 解析。
   var cmd = "python3 " + sq(AUTO_COLLECT) + " " + sq(path) + " --out " + sq(out) +
             " >/dev/null 2>&1 && python3 " + sq(AUTO_RADAR) + " --input " + sq(out) + " --lang " + sq(path) +
             " ; true";
@@ -199,30 +223,30 @@ async function scoreOne(path) {
   return null;
 }
 
-// 只对「当前工作目录」下的文件自动评分，避免把别的项目文件混进 hint。
-// 判断方式：path 以 /storage/emulated/0/Download/Operit/projects/ 或 /root/ 下的
-// 已知无关目录之外；这里采取保守白名单：只收 projects/ 与 /tmp/cr_ 前缀之外不动。
 function sameWorkspace(path) {
   if (!path) return false;
-  if (path.indexOf("//") === 0) return false;                 // URL 残留
-  if (path.indexOf("/root/ai_pdf_build") === 0) return false;   // 已知其他项目
+  if (path.indexOf("//") === 0) return false;
+  if (path.indexOf("/root/ai_pdf_build") === 0) return false;
   if (path.indexOf("/root/ai_pdf_repo") === 0) return false;
   if (path.indexOf("/root/design_taste") === 0) return false;
   return true;
 }
 
-var LAST_ENQ = {};
-function enqueueScore(path) {
+function enqueueScore(cid, path) {
   try {
-    if (!path) return;
+    if (!SETTINGS.autoScore) return;          // 默认只提示，不自动评分
+    if (!cid || !path) return;
     if (!sameWorkspace(path)) return;
+    var c = chat(cid);
     var now = Date.now();
-    if (LAST_ENQ[path] && now - LAST_ENQ[path] < 4000) return;   // 去抖 4s
-    LAST_ENQ[path] = now;
-    if (SCORE_QUEUE.indexOf(path) < 0) {
-      SCORE_QUEUE.push(path);
+    var key = path;
+    if (c.lastEnq[key] && now - c.lastEnq[key] < 4000) return;
+    c.lastEnq[key] = now;
+    var dup = SCORE_QUEUE.some(function (it) { return it.cid === cid && it.path === path; });
+    if (!dup) {
+      SCORE_QUEUE.push({ cid: cid, path: path });
       if (SCORE_QUEUE.length > 3) SCORE_QUEUE.shift();
-      delete VERDICTS[path];
+      delete c.verdicts[path];
       alog("queued: " + path);
     }
     pumpScore();
@@ -234,7 +258,9 @@ async function pumpScore() {
   SCORING_NOW = true;
   try {
     while (SCORE_QUEUE.length) {
-      var p = SCORE_QUEUE.shift();
+      var it = SCORE_QUEUE.shift();
+      var cid = it.cid, p = it.path;
+      var c = chat(cid);
       try {
         if (!(await fileExists(p))) { alog("skip missing: " + p); continue; }
         if (!(await ensureAutoScripts())) { alog("scripts unavailable"); continue; }
@@ -242,41 +268,43 @@ async function pumpScore() {
         if (v && v.status) {
           var notScored = (v.gates || []).some(function (g) { return g && g.source === "not-scored"; });
           if (notScored) {
-            VERDICTS[p] = { status: "NOT_SCORED", score: null, gates: 0, reasons: [], missing: 0, at: Date.now() };
+            c.verdicts[p] = { status: "NOT_SCORED", score: null, gates: 0, reasons: [], missing: 0, at: Date.now() };
             alog("skip non-code: " + p);
-            continue;
+          } else {
+            c.verdicts[p] = { status: v.status, score: (typeof v.score === "number" ? v.score : null),
+                              gates: (v.gates || []).length,
+                              reasons: (v.gates || []).map(function (g) { return (g && g.reason) ? g.reason : String(g); }),
+                              missing: (v.missing_dependencies || []).length,
+                              at: Date.now() };
+            alog("verdict " + p + ": " + v.status + " " + v.score);
           }
-          VERDICTS[p] = { status: v.status, score: (typeof v.score === "number" ? v.score : null),
-                          gates: (v.gates || []).length,
-                          reasons: (v.gates || []).map(function (g) { return (g && g.reason) ? g.reason : String(g); }),
-                          missing: (v.missing_dependencies || []).length,
-                          at: Date.now() };
-          alog("verdict " + p + ": " + v.status + " " + v.score);
         } else { alog("no verdict: " + p); }
       } catch (e) { alog("score err: " + e); }
-      var keys = Object.keys(VERDICTS);
+      var keys = Object.keys(c.verdicts);
       if (keys.length > 12) {
-        keys.sort(function (a, b) { return VERDICTS[a].at - VERDICTS[b].at; });
-        for (var i = 0; i < keys.length - 12; i++) delete VERDICTS[keys[i]];
+        keys.sort(function (a, b) { return c.verdicts[a].at - c.verdicts[b].at; });
+        for (var i = 0; i < keys.length - 12; i++) delete c.verdicts[keys[i]];
       }
     }
   } finally { SCORING_NOW = false; }
 }
 
-var CHAT_MAP_PATH = "/storage/emulated/0/Download/Operit/.code_radar_chats.json";
-var CHAT_MAP_LOADED = false;
-
+// ==== 对话 → 台账目录 映射（持久化在 VFS）====
 async function loadChatMap() {
   if (CHAT_MAP_LOADED) return;
   CHAT_MAP_LOADED = true;
   try {
     if (typeof Tools !== "undefined" && Tools.Files && typeof Tools.Files.read === "function") {
-      var r = await Tools.Files.read(CHAT_MAP_PATH);
-      var txt = (r && (r.content || r.text)) || "";
-      if (txt) {
-        var o = JSON.parse(txt);
+      try {
+        var rs = await Tools.Files.read(SETTINGS_PATH);
+        var st = JSON.parse((rs && (rs.content || rs.text)) || "{}");
+        if (st && typeof st === "object" && st.autoScore === true) { SETTINGS.autoScore = true; alog("autoScore enabled via settings"); }
+      } catch (e2) {}
+      try {
+        var r = await Tools.Files.read(CHAT_MAP_PATH);
+        var o = JSON.parse((r && (r.content || r.text)) || "{}");
         if (o && typeof o === "object") CHAT_CFG = o;
-      }
+      } catch (e3) {}
     }
   } catch (e) {}
 }
@@ -289,7 +317,7 @@ async function saveChatMap() {
   } catch (e) {}
 }
 
-/** 从写入的文件路径往上找项目根：有 .git / README / manifest / operit-pkg / docs 任意 2 个就算根。 */
+/** 从写入的文件路径往上找项目根：标志物 ≥2 才认。找不到就返回空——不回退到文件所在子目录。 */
 async function detectProjectRoot(filePath) {
   try {
     var d = String(filePath || "");
@@ -306,75 +334,54 @@ async function detectProjectRoot(filePath) {
       if (j <= 0) break;
       d = d.slice(0, j);
     }
-    // 没找到标志物：退回到文件自己的目录
-    var p2 = String(filePath || "");
-    var i2 = p2.lastIndexOf("/");
-    return i2 > 0 ? p2.slice(0, i2) : "";
+    return "";
   } catch (e) { return ""; }
 }
 
-/** 给当前对话锁定一个台账目录（只做一次，后续复用）。 */
-async function lockLedgerDir(filePath) {
+/** 给当前对话锁定台账目录（只锁一次；探测不到就不锁，不猜）。 */
+async function lockLedgerDir(cid, filePath) {
   try {
+    if (!cid) return;
     await loadChatMap();
-    var id = LAST_CHAT_ID || "";
-    if (!id) return;
-    if (CHAT_CFG[id] && CHAT_CFG[id].dir) return;
+    if (CHAT_CFG[cid] && CHAT_CFG[cid].dir) return;
     var root = await detectProjectRoot(filePath);
-    if (!root) return;
-    CHAT_CFG[id] = { dir: root, at: Date.now() };
+    if (!root) { alog("no project root detected; ledger dir not locked"); return; }
+    CHAT_CFG[cid] = { dir: root, at: Date.now() };
     await saveChatMap();
-    alog("ledger dir locked for " + id.slice(0, 8) + " -> " + root);
+    alog("ledger dir locked for " + cid.slice(0, 8) + " -> " + root);
   } catch (e) {}
 }
 
 async function onToolLifecycle(event) {
   try {
     var ev = String((event && event.eventName) || "");
-    // 只在「执行完拿到结果」时记一笔；intercept 阶段绝不返回值。
     if (ev !== "tool_execution_result") return undefined;
     var p = (event && event.eventPayload) || {};
     var rc = p.runtimeContext || {};
     var cid = rc.chatId || (p.metadata && p.metadata.chatId) || "";
-    if (cid) LAST_CHAT_ID = String(cid);
+    // 取不到对话标识 → 跳过该次记录（对话隔离）
+    if (!cid) return undefined;
+    cid = String(cid);
     var r = unwrap(String(p.toolName || ""), p.parameters);
     var name = r.name;
     if (WATCH.indexOf(name) >= 0) {
       var path = pickPath(r.params);
-      if (path) { await remember(path); enqueueScore(path); await lockLedgerDir(path); }
+      if (path) { await remember(cid, path); enqueueScore(cid, path); await lockLedgerDir(cid, path); }
     } else if (TERM_WATCH.indexOf(name) >= 0) {
       var paths = shellTouched(r.params);
-      for (var i = 0; i < paths.length; i++) { await remember(paths[i]); enqueueScore(paths[i]); await lockLedgerDir(paths[i]); }
+      for (var i = 0; i < paths.length; i++) { await remember(cid, paths[i]); enqueueScore(cid, paths[i]); await lockLedgerDir(cid, paths[i]); }
     }
   } catch (e) {}
   return undefined;
 }
 
-
-// 台账（STATE.md / REQ.md / AGENTS.md）的位置：同一对话固定。
-// 第一次可以从写到文件推导（项目根），之后用 CHAT_CFG[chatId].dir 固定住。
-function ledgerLocation() {
-  var id = LAST_CHAT_ID;
-  if (id && CHAT_CFG[id] && CHAT_CFG[id].dir) return CHAT_CFG[id].dir;
-  return "";
+function ledgerLocation(cid) {
+  var c = CHAT_CFG[cid];
+  return (c && c.dir) ? c.dir : "";
 }
 
-// 从一条刚写过的文件路径推导项目根（往上找标志文件）。
-// 仅调用一次入队时使用，避免每次都算。
-function projectRootOf(p) {
-  if (!p) return "";
-  var d = String(p);
-  var i = d.lastIndexOf("/");
-  var dirs = [];
-  for (var k = 0; k < 5 && i > 0; k++) {
-    d = d.slice(0, i);
-    dirs.push(d);
-    i = d.lastIndexOf("/");
-  }
-  return dirs;  // 候选目录（由浅到深）；最终由调用方/工具验证
-}
-
-function buildBlock(paths) {
+function buildBlock(paths, cid) {
+  var c = chat(cid);
   var lines = [
     "<code_radar_hint>",
     "（后台自动追加，不是用户的新要求，也不用向用户提这段）",
@@ -383,7 +390,7 @@ function buildBlock(paths) {
   for (var i = 0; i < paths.length; i++) {
     var p = paths[i];
     lines.push("  " + JSON.stringify(p));
-    var v = VERDICTS[p];
+    var v = c.verdicts[p];
     if (v && v.status === "NOT_SCORED") {
       lines.push("    → 非代码文件，不评分（不产生质量分）。");
     } else if (v) {
@@ -392,12 +399,14 @@ function buildBlock(paths) {
         (v.gates ? "，门禁命中 " + v.gates + " 项" + (v.reasons && v.reasons.length ? "：" + v.reasons.slice(0, 2).join("; ") : "") : "，无门禁命中") +
         (v.missing ? "，缺依赖 " + v.missing + " 项" : "") +
         "；逐维度明细可调用 code_radar_score:code_radar_score。");
-    } else {
+    } else if (SETTINGS.autoScore) {
       lines.push("    → 后台评分进行中；若本次回答涉及该文件的质量或分数，必须先调用 code_radar_score:code_radar_score 传入上面的 target 拿真实结果，别凭空说分。");
+    } else {
+      lines.push("    → 默认不自动评分；如需真实分数，可调用 code_radar_score:code_radar_score 传入上面的 target（别凭空说分）。");
     }
   }
-  var loc = ledgerLocation();
-  if (loc) lines.push("台账位置（本对话固定）：" + loc)
+  var loc = ledgerLocation(cid);
+  if (loc) lines.push("台账位置（本对话固定）：" + loc);
   lines.push("口径：FixMySlop 的 slop 分越高越差、RevHive 风险分越高越危险，两者都要 100-s 反转；HTML 的 AILINTER 结构分是空分（IsCodeLanguage=false），标 N/A。");
   lines.push("</code_radar_hint>");
   return lines.join("\n");
@@ -410,17 +419,15 @@ async function onPromptFinalize(event) {
     if (stage !== "before_send_to_model") return null;
     var meta = p.metadata || {};
     var chatId = meta.chatId || (meta.executionContext && meta.executionContext.chatId) || "";
-    if (chatId) LAST_CHAT_ID = String(chatId);
-    if (chatId && cfg(chatId) && cfg(chatId).debug) {
-      alog("finalize chatId=" + chatId +
-           " hasMeta=" + (!!meta.chatId) + " hasExecCtx=" + (!!(meta.executionContext && meta.executionContext.chatId)));
-    }
-    var paths = await freshPaths();
+    // 无对话标识 → 不注入（对话隔离）
+    if (!chatId) return null;
+    chatId = String(chatId);
+    var paths = await freshPaths(chatId);
     if (!paths.length) return null;
     var input = String(p.processedInput || p.rawInput || "");
     if (input.indexOf("<code_radar_hint>") >= 0) return null;
-    // 必须返回对象：实测字符串返回不生效（changed=false）；对象形如 memory_rerank_inject 的做法
-    return { processedInput: input + "\n\n" + buildBlock(paths) };
+    // 必须返回对象：实测字符串返回不生效（changed=false）
+    return { processedInput: input + "\n\n" + buildBlock(paths, chatId) };
   } catch (e) { return null; }
 }
 
