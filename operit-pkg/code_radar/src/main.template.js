@@ -53,6 +53,9 @@ function shellTouched(params) {
   return out;
 }
 
+var CODE_LIKE = /\.(py|js|jsx|ts|tsx|mjs|cjs|kt|kts|java|c|cc|cpp|h|hpp|cs|go|rs|rb|php|swift|scala|sql)$/i;
+function isCodeLike(p) { return CODE_LIKE.test(String(p || "")); }
+
 function pickPath(params) {
   try {
     if (!params) return "";
@@ -95,7 +98,7 @@ async function freshPaths(scope) {
       if (now - scope.recent[i].at > FRESH_MS) continue;
       if (!await fileExists(scope.recent[i].path)) continue;
       out.push(scope.recent[i].path);
-      if (out.length >= 3) break;
+      if (out.length >= (R_SETTINGS.scoreMax || 3)) break;
     }
     return out;
   } catch (e) { return []; }
@@ -234,6 +237,7 @@ async function onToolLifecycle(event) {
     var loc = await radarLocateProject(cid, null, paths[0]);
     var root = loc ? loc.root : "";
     for (var i = 0; i < paths.length; i++) {
+      if (!R_SETTINGS.nonCodeHint && !isCodeLike(paths[i])) continue;
       var scope = radarScope(cid, root);
       await remember(scope, paths[i]);
       enqueueScore(cid, root, paths[i]);
@@ -255,7 +259,7 @@ function buildBlock(paths, cid, root) {
     } else if (v) {
       lines.push("    → 已自动评分: " + v.status +
         (v.score === null ? "（score=null）" : " " + v.score) +
-        (v.gates ? "，门禁命中 " + v.gates + " 项" + (v.reasons && v.reasons.length ? "：" + v.reasons.slice(0, 2).join("；") : "") : "，无门禁命中") +
+        (v.gates ? "，门禁命中 " + v.gates + " 项" + (R_SETTINGS.showGatesReason && v.reasons && v.reasons.length ? "：" + v.reasons.slice(0, 2).join("；") : "") : "，无门禁命中") +
         (v.missing ? "，缺依赖 " + v.missing + " 项" : "") +
         "；逐维度明细可调用 code_radar_score:code_radar_score。");
     } else if (R_SETTINGS.autoScore) {
@@ -291,6 +295,35 @@ async function onPromptFinalize(event) {
   } catch (e) { return null; }
 }
 
+
+async function onRadarCommand(event) {
+  var args = ((event && event.eventPayload && event.eventPayload.args) || []).map(String);
+  var sub = args[0] || "status";
+  var mod = __RADAR_CFG_MOD__;
+  try {
+    if (sub === "on" || sub === "off") {
+      var next = await mod.save({ autoScore: sub === "on" });
+      await radarLoadState();
+      return { stdout: "自动打分已" + (next.autoScore ? "开启（写文件后后台跑分）" : "关闭（只提示路径，按需调 code_radar_score）"), json: next };
+    }
+    var c = await mod.load(true);
+    var txt = [
+      "雷达控制台配置（配置路径：" + mod.configPath() + "）",
+      "自动打分: " + c.autoScore,
+      "显示门禁原因: " + c.showGatesReason,
+      "非代码文件提示: " + c.nonCodeHint,
+      "台账目录锁定: " + c.processWatch,
+      "每轮最多提示文件: " + c.scoreMax,
+      "",
+      "用法：/radar status | /radar on | /radar off"
+    ].join("\n");
+    return { stdout: txt, json: c };
+  } catch (e) {
+    return { stderr: "配置操作失败：" + (e && e.message ? e.message : String(e)) };
+  }
+}
+exports.onRadarCommand = onRadarCommand;
+
 function registerToolPkg() {
   try {
     radarLoadState();
@@ -301,6 +334,51 @@ function registerToolPkg() {
     if (typeof ToolPkg.registerPromptFinalizeHook === "function") {
       ToolPkg.registerPromptFinalizeHook({ id: "code_radar_finalize", function: onPromptFinalize });
     }
+    try {
+      if (typeof ToolPkg.registerToolboxUiModule === "function" && typeof __RADAR_SCREEN__ === "function") {
+        ToolPkg.registerToolboxUiModule({
+          id: "code_radar_console",
+          runtime: "compose_dsl",
+          screen: __RADAR_SCREEN__,
+          params: {},
+          title: { zh: "雷达控制台", en: "Code Radar Console" },
+          keepAlive: true
+        });
+      }
+    } catch (eUi) { crLog("toolbox ui skip"); }
+    try {
+      if (typeof ToolPkg.registerUiRoute === "function" && typeof __RADAR_SCREEN__ === "function") {
+        ToolPkg.registerUiRoute({
+          id: "code_radar_console_route",
+          route: "code_radar/console",
+          runtime: "compose_dsl",
+          screen: __RADAR_SCREEN__,
+          params: {},
+          title: { zh: "雷达控制台", en: "Code Radar Console" }
+        });
+      }
+      if (typeof ToolPkg.registerNavigationEntry === "function") {
+        ToolPkg.registerNavigationEntry({
+          id: "code_radar_console_entry_v2",
+          route: "code_radar/console",
+          surface: "chat_input_menu",
+          icon: "Settings",
+          title: { zh: "雷达控制台", en: "Code Radar Console" }
+        });
+      }
+    } catch (eNav) {}
+    try {
+      if (typeof ToolPkg.registerCoreCommand === "function") {
+        ToolPkg.registerCoreCommand({
+          id: "radar_console_cmd",
+          name: "radar",
+          title: { zh: "雷达控制台", en: "Code Radar Console" },
+          description: { zh: "查看/开关自动打分等配置", en: "View or toggle auto score settings" },
+          usage: "/radar [status|on|off]",
+          function: onRadarCommand
+        });
+      }
+    } catch (eCmd) { crLog("core command skip"); }
     return true;
   } catch (e) { return false; }
 }
