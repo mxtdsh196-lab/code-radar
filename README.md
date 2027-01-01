@@ -25,9 +25,9 @@
 
 ## 安装
 
-> **v2.2.1**：脚本已内嵌在包内 `resources/`，评分工具运行时解出到 `/tmp/.code_radar_pkg` 执行，**不依赖开发机项目路径**；所有外部路径经 shell 单引号安全引用，防止命令注入。
+> **v3.0.7**：脚本已内嵌在包内 `resources/`，评分工具运行时解出到 `/tmp/.code_radar_pkg` 执行，**不依赖开发机项目路径**；所有外部路径经 shell 单引号安全引用，防止命令注入。
 
-Operit 内（推荐）：从市场搜索「AI 代码评分雷达」（条目 `package-code-radar-artifact-1-8-0`（版本 2.2.1））安装，
+Operit 内（推荐）：从市场搜索「AI 代码评分雷达」（条目 `package-code-radar-artifact-1-8-0`（版本 3.0.7））安装，
 或直接导入 release 附件 `code_radar.toolpkg`，在包管理中启用。
 
 ```bash
@@ -177,6 +177,10 @@ python3 code_radar.py --input raw.json --fail-under 80 --sarif out.sarif --quiet
 ## 上游与参考
 
 采集器、过程评分设计的来源与出处见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+
+## 安全模型
+
+最小权限设计见 [SECURITY.md](SECURITY.md)。
 
 ## License
 
