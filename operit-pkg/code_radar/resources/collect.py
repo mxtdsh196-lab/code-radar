@@ -40,7 +40,7 @@ def _exe(name: str) -> str | None:
 
 JS_TS_EXT = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
 KOTLIN_EXT = {".kt", ".kts"}
-SLOT_EXT = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs"}
+SLOT_EXT = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs"}  # slop-detector supported only
 
 
 def target_exts(target: Path) -> set[str] | None:
@@ -208,7 +208,8 @@ def collect_ai_slop_detector(target: Path, cwd: Path) -> dict:
     try:
         data = json.loads(out)
     except ValueError:
-        return {"available": False, "reason": f"non-JSON (exit {code}): {err.strip()[:160]}"}
+        reason = (err.strip() or out.strip() or "non-JSON")[:160]
+        return {"available": False, "reason": f"non-JSON (exit {code}): {reason}"}
 
     if target.is_dir():
         score = data.get("weighted_deficit_score")
@@ -228,11 +229,20 @@ def collect_ai_slop_detector(target: Path, cwd: Path) -> dict:
             "priority_hotspots": data.get("priority_hotspots") or [],
         }
 
+    # For some languages (Rust / Go / Java / C++ ...) slop-detector --json <file>
+    # returns the PROJECT shape (weighted_deficit_score) instead of the single-file
+    # shape (deficit_score). Accept both so the 0.60 calibrated weight never
+    # silently disappears on those languages.
     score = data.get("deficit_score")
+    if score is None:
+        score = data.get("weighted_deficit_score")
+    if score is None:
+        score = data.get("avg_deficit_score")
     return {
         "available": score is not None,
         "deficit_score": score,
-        "status": data.get("status"),
+        "status": data.get("status") or data.get("overall_status"),
+        "shape": "single_file" if "deficit_score" in data else "project",
         "ldr_score": (data.get("ldr") or {}).get("ldr_score"),
         "ddc_grade": (data.get("ddc") or {}).get("grade"),
         "pattern_issues": data.get("pattern_issues") or [],
