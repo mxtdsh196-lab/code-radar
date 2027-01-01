@@ -82,13 +82,23 @@ async function run(args) {
   var ok = await ensureScript();
   if (!ok) return { success: false, message: "脚本资源没有加载成功" };
   var cmd = "python3 " + q(PROCESS_PY);
-  if (args.writeState) cmd += " --write-state";
+  if (args.writeState) cmd += " --write-state --project " + q(proj);
   else cmd += " --project " + q(proj);
   if (args.log) cmd += " --log " + q(String(args.log));
-  if (args.writeState && !args.log) cmd += " --project " + q(proj);
+  // 显式传入的 project/dir 优先：不让 discover_root 再往上跳（审核 #4）
+  if (args.project || args.dir) cmd += " --no-discover";
   var r = await sh(cmd, 60000);
   var raw = String((r && r.output) || "");
-  if (args.writeState) return { success: true, wrote: true, output: raw.slice(0, 1500) };
+  if (args.writeState) {
+    // 必须确认 STATE.md 真的写到了指定项目目录，才返回成功
+    var stateFile = (proj.replace(/\/+$/, "")) + "/STATE.md";
+    var chk = await sh("[ -s " + q(stateFile) + " ] && echo 1 || echo 0", 5000);
+    var verified = String((chk && chk.output) || "").indexOf("1") >= 0;
+    if (!verified || (r && r.exitCode && r.exitCode !== 0)) {
+      return { success: false, message: "STATE.md 写入未确认（project=" + proj + "）", output: raw.slice(0, 600) };
+    }
+    return { success: true, wrote: true, project: proj, verified: true, output: raw.slice(0, 1500) };
+  }
   var v = tryJSON(raw);
   if (!v) return { success: false, message: "no verdict (exit=" + (r && r.exitCode) + ")", output: raw.slice(0, 600) };
   return { success: true, project: proj, status: v.status, score: v.score, gates: v.gates || [], dimensions: v.dimensions || {}, scoring: v.scoring || {} };
