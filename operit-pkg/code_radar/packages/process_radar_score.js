@@ -19,6 +19,7 @@
         { "name": "project", "description": { "zh": "项目目录路径", "en": "Project directory" }, "type": "string", "required": true },
         { "name": "log", "description": { "zh": "可选：toolpkg.log 路径", "en": "Optional toolpkg.log path" }, "type": "string", "required": false },
         { "name": "writeState", "description": { "zh": "可选：重写 STATE.md", "en": "Optional: rewrite STATE.md" }, "type": "boolean", "required": false }
+        ,{ "name": "dir", "description": { "zh": "可选：台账目录，AI 可指定；不传自动推项目根", "en": "Optional ledger dir" }, "type": "string", "required": false }
       ]
     }
   ]
@@ -76,7 +77,7 @@ function tryJSON(raw) {
   return null;
 }
 async function run(args) {
-  var proj = String((args && args.project) || "").trim();
+  var proj = String((args && args.project) || (args && args.dir) || "").trim();
   if (!proj) return { success: false, message: "project 为空" };
   var ok = await ensureScript();
   if (!ok) return { success: false, message: "脚本资源没有加载成功" };
