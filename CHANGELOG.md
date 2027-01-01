@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.9.7 — 2027-01-01
+
+修复自动评分暴露出的 5 个问题：
+
+- **密钥门禁误报**：AILINTER 的 `generic-api-key` 会把 `ailinter.secrets_found` 这类标识符串当密钥（`code_radar.py:250` 自打 BLOCKED）。改为按 `rule_id` 区分：特定 provider 规则（aws-access-token 等）才计门禁，`generic-api-key` 降为 `secrets_low_confidence` 仅参考。实测：真密钥 confident=1、误报词 confident=0，`code_radar.py` 从 BLOCKED → **PASS 82.44**。同时给本文件该行加 `# gitleaks:allow`。
+- **hint 带门禁原因**：`buildBlock` 现在列出 `gate reasons`（如 `ailinter secrets_found=1`），不再只有“门禁命中 N 项”。
+- **自动评分不再跨项目**：`sameWorkspace()` 过滤掉其他项目路径（`/root/ai_pdf_build` 等），不再把无关文件混进 hint。
+- **路径正则收紧**：`SHELL_PATH` 扫描结果排除 URL 残留（`//host/path`）和域名片段。
+- **去抖 4s**：`enqueueScore` 对同一文件 4 秒内的重复触发只排一次，避免刚改完就打分。
+- 新增 `docs/UPSTREAM.md`：所有采集器与过程设计的上游 / 出处（DORA、Manus、Anthropic、Chroma、LongMemEval、AGENTS.md、spec-kit）。
+
+## 1.9.6 — 2027-01-01
+
+- **自动评分**：`dist/main.js` 检测到写入后在后台队列跑真评分（`enqueueScore` → `pumpScore` → `scoreOne`），verdict 写进下一轮 `<code_radar_hint>`，不再只给提醒。
+- **退出码容错**：`code_radar.py` 对 FAIL 按 CI 约定 exit 1，原先被 `hiddenExec` 当异常抛出 → 现在 `scoreOne` 末尾 `; true` 屏蔽退出码、从 stdout 解析 verdict（FAIL/BLOCKED 也正常出分）。
+- **实测**：日志 `[cr_auto] queued → verdict`：`/tmp/cr_probe2.py` PASS 99.75；`/root/ai_pdf_build/README.md` PASS 99.38。
+
 ## 1.9.5 — 2027-01-01
 
 - **多语言权重修复**：`slop-detector --json <file>` 对 Go/Rust/JS/TS 返回项目形态 JSON（`weighted_deficit_score`），`collect_ai_slop_detector` 原先只读单文件形态 `deficit_score`，导致这些语言上 0.60 主权重静默失效。现在两种形态都接受并记录 `shape`；Rust 实测 `coverage=1`，三项加权全开。
