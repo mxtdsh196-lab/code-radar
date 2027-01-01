@@ -56,7 +56,7 @@ var TTL = 3000;
 function configDir() {
   try {
     if (typeof ToolPkg !== "undefined" && ToolPkg && typeof ToolPkg.getConfigDir === "function") {
-      var d = ToolPkg.getConfigDir("com.operit.code_radar");
+      var d = ToolPkg.getConfigDir();
       if (typeof d === "string" && d.length > 0) return d.replace(/\/+$/, "");
     }
   } catch (e) {}
@@ -212,6 +212,7 @@ var R_STATE_DIR = null;       // ToolPkg.getLocalDataDir()/state
 var R_STATE_LOADED = false;
 var R_SCOPES = {};            // scopeKey -> {recent:[], verdicts:{}, lastEnq:{}, dir:...}
 var R_SETTINGS = { autoScore: false };
+var R_LAST = null;
 var R_MAX_SCOPES = 64;
 
 function radarStateDir() {
@@ -248,6 +249,21 @@ async function radarLoadState() {
   } catch (e2) {}
 }
 
+async function radarWriteStateJson(name, data) {
+  var d = radarStateDir();
+  try { var cd = String(ToolPkg.getConfigDir()); d = cd; } catch (e0) { try { await Tools.Files.mkdir(d, true); } catch (e) {} }
+  var p = d + "/" + name;
+  await Tools.Files.write(p, JSON.stringify(data), false);
+  var back = await Tools.Files.read(p);
+  return !!(back && back.content);
+}
+
+function radarRecordVerdict(rec) {
+  R_LAST = rec;
+  return rec;
+}
+function radarGetLast() { return R_LAST; }
+
 async function radarSaveState() {
   try {
     var d = radarStateDir();
@@ -261,8 +277,15 @@ async function radarSaveState() {
     for (var j = 0; j < keys.length; j++) {
       if (R_SCOPES[keys[j]].dir) persist[keys[j]] = { dir: R_SCOPES[keys[j]].dir, at: R_SCOPES[keys[j]].at || 0 };
     }
-    await Tools.Files.write(d + "/chats.json", JSON.stringify(persist), false);
+    await radarWriteStateJson("chats.json", persist);
   } catch (e) {}
+}
+
+function radarScopesOfChat(cid) {
+  var prefix = radarHash(cid) + ":";
+  var out = [];
+  for (var k in R_SCOPES) { if (k.indexOf(prefix) === 0) out.push(R_SCOPES[k]); }
+  return out;
 }
 
 function radarScope(cid, projectRoot) {
@@ -281,11 +304,13 @@ async function radarDetectRoot(filePath) {
     var i = p.lastIndexOf("/");
     if (i <= 0) return null;
     var d = p.slice(0, i);
-    for (var k = 0; k < 6; k++) {
-      var names = R_ROOT_MARKS.join(" ");
-      var probe = "d=" + radarSq(d) + "; n=0; for f in " + names + "; do [ -e '$d/'$f ] && n=$((n+1)); done; echo $n";
-      var r = await radarSh(probe, 5000);
-      var n = parseInt(String((r && r.output) || "0").trim(), 10) || 0;
+    var marks = [".git", "README.md", "CHANGELOG.md", "manifest.json", "package.json", "pyproject.toml", "Cargo.toml", "operit-pkg", "docs"];
+    for (var k = 0; k < 5; k++) {
+      var n = 0;
+      for (var m = 0; m < marks.length; m++) {
+        var r = await SafeExec({ argv: ["test", "-e", d + "/" + marks[m]], timeoutMs: 3000, allowExitCodes: [0, 1] });
+        if (r.ok) n++;
+      }
       if (n >= 2) return d;
       var j = d.lastIndexOf("/");
       if (j <= 0) break;
@@ -295,12 +320,8 @@ async function radarDetectRoot(filePath) {
   } catch (e) { return null; }
 }
 
-/**
- * 定位项目根：
- *   explicitDir 存在 → {root, confidence:"explicit"}
- *   该 chat 已锁目录 → {root, confidence:"locked"}
- *   从文件探测     → {root, confidence:"detected"} 或 null（UNAVAILABLE，不猜）
- */
+
+// ==== verdict 解析（容忍 exit 1/2 的 CI 约定）====
 async function radarLocateProject(cid, explicitDir, hintFile) {
   await radarLoadState();
   var chatKey = radarHash(cid);
@@ -317,7 +338,6 @@ async function radarLocateProject(cid, explicitDir, hintFile) {
   return null;
 }
 
-// ==== verdict 解析（容忍 exit 1/2 的 CI 约定）====
 function radarParseVerdict(raw) {
   function t(s) { try { var r = JSON.parse(s); if (r && r.status) return r; } catch (e) {} return null; }
   var hit = t(String(raw || ""));
