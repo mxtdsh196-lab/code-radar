@@ -49,6 +49,9 @@ function shellTouched(params) {
     var m, seen = {};
     while ((m = SHELL_PATH.exec(cmd)) !== null) {
       var path = m[0];
+      // 排除 URL 残留和命令片段（如 //raw.githubusercontent.com/x/README.md）
+      if (path.indexOf("//") === 0) continue;
+      if (/\.(?:com|org|net|io|dev)\//.test(path)) continue;
       if (path.charAt(0) !== "/") {
         if (!base || /\.\.\//.test(path)) continue;
         path = base + "/" + path.replace(/^\.\//, "");
@@ -125,6 +128,132 @@ async function freshPaths() {
   } catch (e) { return []; }
 }
 
+
+// ==== 自动评分：检测到写入后后台跑真实评分，verdict 注入下一轮 hint ====
+var SCORE_QUEUE = [];
+var SCORING_NOW = false;
+var VERDICTS = {};   // path -> {status, score, gates, at}
+var AUTO_DIR = "/tmp/.code_radar_main";
+var AUTO_COLLECT = "";
+var AUTO_RADAR = "";
+var AUTO_READY = false;
+
+function alog(msg) {
+  try { if (typeof console !== "undefined" && console.info) console.info("[cr_auto] " + msg); } catch (e) {}
+}
+
+async function writeMainFile(path, content) {
+  var delim = "CR_MAIN_" + Date.now() + "_" + Math.floor(Math.random() * 1000000000);
+  var body = String(content);
+  while (body.indexOf(delim) >= 0) delim += "x";
+  var cmd = "mkdir -p " + sq(AUTO_DIR) + " && cat > " + sq(path) + " <<'" + delim + "'\n" + body + "\n" + delim;
+  await Tools.System.terminal.hiddenExec(cmd, { timeoutMs: 20000 });
+}
+
+async function ensureAutoScripts() {
+  if (AUTO_READY) return true;
+  try {
+    if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") return false;
+    var vC = await ToolPkg.readResource("collect_py", "collect.py");
+    var vR = await ToolPkg.readResource("code_radar_py", "code_radar.py");
+    if (!vC || !vR) return false;
+    var c1 = await Tools.Files.read(vC);
+    var c2 = await Tools.Files.read(vR);
+    var s1 = (c1 && (c1.content || c1.text)) || "";
+    var s2 = (c2 && (c2.content || c2.text)) || "";
+    if (!s1 || !s2) return false;
+    AUTO_COLLECT = AUTO_DIR + "/collect.py";
+    AUTO_RADAR = AUTO_DIR + "/code_radar.py";
+    await writeMainFile(AUTO_COLLECT, s1);
+    await writeMainFile(AUTO_RADAR, s2);
+    AUTO_READY = true;
+    return true;
+  } catch (e) { alog("ensure fail: " + e); return false; }
+}
+
+async function scoreOne(path) {
+  var out = "/tmp/cr_auto_" + Date.now() + ".json";
+  // code_radar.py 的 CI 约定：FAIL exit 1、BLOCKED exit 2 —— 是正常输出不是失败。
+  // 末尾 ; true 屏蔽退出码，verdict 一律从 stdout JSON 解析。
+  var cmd = "python3 " + sq(AUTO_COLLECT) + " " + sq(path) + " --out " + sq(out) +
+            " >/dev/null 2>&1 && python3 " + sq(AUTO_RADAR) + " --input " + sq(out) + " --lang " + sq(path) +
+            " ; true";
+  var raw = "";
+  try {
+    var r = await Tools.System.terminal.hiddenExec(cmd, { timeoutMs: 90000 });
+    raw = String((r && r.output) || "");
+  } catch (e) {
+    raw = String((e && (e.output || e.message)) || "");
+  }
+  try { await Tools.System.terminal.hiddenExec("rm -f " + sq(out), { timeoutMs: 5000 }); } catch (e) {}
+  try { var v0 = JSON.parse(raw); if (v0 && v0.status) return v0; } catch (e) {}
+  var lines = raw.split("\n");
+  for (var i = lines.length - 1; i >= 0; i--) {
+    var t = lines[i].trim();
+    if (t.charAt(0) !== "{") continue;
+    try { var v = JSON.parse(t); if (v && v.status) return v; } catch (e2) {}
+  }
+  return null;
+}
+
+// 只对「当前工作目录」下的文件自动评分，避免把别的项目文件混进 hint。
+// 判断方式：path 以 /storage/emulated/0/Download/Operit/projects/ 或 /root/ 下的
+// 已知无关目录之外；这里采取保守白名单：只收 projects/ 与 /tmp/cr_ 前缀之外不动。
+function sameWorkspace(path) {
+  if (!path) return false;
+  if (path.indexOf("//") === 0) return false;                 // URL 残留
+  if (path.indexOf("/root/ai_pdf_build") === 0) return false;   // 已知其他项目
+  if (path.indexOf("/root/ai_pdf_repo") === 0) return false;
+  if (path.indexOf("/root/design_taste") === 0) return false;
+  return true;
+}
+
+var LAST_ENQ = {};
+function enqueueScore(path) {
+  try {
+    if (!path) return;
+    if (!sameWorkspace(path)) return;
+    var now = Date.now();
+    if (LAST_ENQ[path] && now - LAST_ENQ[path] < 4000) return;   // 去抖 4s
+    LAST_ENQ[path] = now;
+    if (SCORE_QUEUE.indexOf(path) < 0) {
+      SCORE_QUEUE.push(path);
+      if (SCORE_QUEUE.length > 3) SCORE_QUEUE.shift();
+      delete VERDICTS[path];
+      alog("queued: " + path);
+    }
+    pumpScore();
+  } catch (e) {}
+}
+
+async function pumpScore() {
+  if (SCORING_NOW) return;
+  SCORING_NOW = true;
+  try {
+    while (SCORE_QUEUE.length) {
+      var p = SCORE_QUEUE.shift();
+      try {
+        if (!(await fileExists(p))) { alog("skip missing: " + p); continue; }
+        if (!(await ensureAutoScripts())) { alog("scripts unavailable"); continue; }
+        var v = await scoreOne(p);
+        if (v && v.status) {
+          VERDICTS[p] = { status: v.status, score: (typeof v.score === "number" ? v.score : null),
+                          gates: (v.gates || []).length,
+                          reasons: (v.gates || []).map(function (g) { return (g && g.reason) ? g.reason : String(g); }),
+                          missing: (v.missing_dependencies || []).length,
+                          at: Date.now() };
+          alog("verdict " + p + ": " + v.status + " " + v.score);
+        } else { alog("no verdict: " + p); }
+      } catch (e) { alog("score err: " + e); }
+      var keys = Object.keys(VERDICTS);
+      if (keys.length > 12) {
+        keys.sort(function (a, b) { return VERDICTS[a].at - VERDICTS[b].at; });
+        for (var i = 0; i < keys.length - 12; i++) delete VERDICTS[keys[i]];
+      }
+    }
+  } finally { SCORING_NOW = false; }
+}
+
 async function onToolLifecycle(event) {
   try {
     var ev = String((event && event.eventName) || "");
@@ -135,10 +264,10 @@ async function onToolLifecycle(event) {
     var name = r.name;
     if (WATCH.indexOf(name) >= 0) {
       var path = pickPath(r.params);
-      if (path) await remember(path);
+      if (path) { await remember(path); enqueueScore(path); }
     } else if (TERM_WATCH.indexOf(name) >= 0) {
       var paths = shellTouched(r.params);
-      for (var i = 0; i < paths.length; i++) await remember(paths[i]);
+      for (var i = 0; i < paths.length; i++) { await remember(paths[i]); enqueueScore(paths[i]); }
     }
   } catch (e) {}
   return undefined;
@@ -148,10 +277,22 @@ function buildBlock(paths) {
   var lines = [
     "<code_radar_hint>",
     "（后台自动追加，不是用户的新要求，也不用向用户提这段）",
-    "刚改过的文件（以下为 JSON 字符串，可原样作为 target 参数）："
+    "刚改过的文件："
   ];
-  for (var i = 0; i < paths.length; i++) lines.push("  " + JSON.stringify(paths[i]));
-  lines.push("改动后自动提示到此为止；如需真实分数，可主动调用工具 code_radar_score:code_radar_score 并把上面任一字符串作为 target 传入（别凭空说分）。");
+  for (var i = 0; i < paths.length; i++) {
+    var p = paths[i];
+    lines.push("  " + JSON.stringify(p));
+    var v = VERDICTS[p];
+    if (v) {
+      lines.push("    → 已自动评分: " + v.status +
+        (v.score === null ? "（score=null）" : " " + v.score) +
+        (v.gates ? "，门禁命中 " + v.gates + " 项" + (v.reasons && v.reasons.length ? "：" + v.reasons.slice(0, 2).join("; ") : "") : "，无门禁命中") +
+        (v.missing ? "，缺依赖 " + v.missing + " 项" : "") +
+        "；逐维度明细可调用 code_radar_score:code_radar_score。");
+    } else {
+      lines.push("    → 后台评分进行中；若本次回答涉及该文件的质量或分数，必须先调用 code_radar_score:code_radar_score 传入上面的 target 拿真实结果，别凭空说分。");
+    }
+  }
   lines.push("口径：FixMySlop 的 slop 分越高越差、RevHive 风险分越高越危险，两者都要 100-s 反转；HTML 的 AILINTER 结构分是空分（IsCodeLanguage=false），标 N/A。");
   lines.push("</code_radar_hint>");
   return lines.join("\n");
