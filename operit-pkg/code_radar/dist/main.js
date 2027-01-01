@@ -13,6 +13,9 @@ var TERM_WATCH = ["execute_in_terminal_session", "execute_in_terminal_session_st
                   "execute_hidden_terminal_command", "terminal_observe", "term_exec", "terminal"];
 var SHELL_PATH = /(?:\.{0,2}\/)?[\w.\-/]+\.(?:py|js|jsx|ts|tsx|mjs|cjs|json|md|txt|kt|kts|java|c|cpp|h|hpp|rs|go|rb|php|sh|yaml|yml|toml|css|scss|html|vue|svelte)/g;
 var RECENT = [];            // [{path, at}] 最近写过的文件，内存态
+var LAST_CHAT_ID = "";       // 最近一次 prompt finalize 的 chatId
+var CHAT_CFG = {};           // chatId -> {dir, debug}
+function cfg(id) { return CHAT_CFG[id] || {}; }
 var MAX_KEEP = 8;
 var FRESH_MS = 10 * 60 * 1000;   // 10 分钟内算「刚改的」
 
@@ -254,23 +257,115 @@ async function pumpScore() {
   } finally { SCORING_NOW = false; }
 }
 
+var CHAT_MAP_PATH = "/storage/emulated/0/Download/Operit/.code_radar_chats.json";
+var CHAT_MAP_LOADED = false;
+
+async function loadChatMap() {
+  if (CHAT_MAP_LOADED) return;
+  CHAT_MAP_LOADED = true;
+  try {
+    if (typeof Tools !== "undefined" && Tools.Files && typeof Tools.Files.read === "function") {
+      var r = await Tools.Files.read(CHAT_MAP_PATH);
+      var txt = (r && (r.content || r.text)) || "";
+      if (txt) {
+        var o = JSON.parse(txt);
+        if (o && typeof o === "object") CHAT_CFG = o;
+      }
+    }
+  } catch (e) {}
+}
+
+async function saveChatMap() {
+  try {
+    if (typeof Tools !== "undefined" && Tools.Files && typeof Tools.Files.write === "function") {
+      await Tools.Files.write(CHAT_MAP_PATH, JSON.stringify(CHAT_CFG), false);
+    }
+  } catch (e) {}
+}
+
+/** 从写入的文件路径往上找项目根：有 .git / README / manifest / operit-pkg / docs 任意 2 个就算根。 */
+async function detectProjectRoot(filePath) {
+  try {
+    var d = String(filePath || "");
+    var i = d.lastIndexOf("/");
+    if (i <= 0) return "";
+    d = d.slice(0, i);
+    for (var k = 0; k < 6; k++) {
+      var probe = "n=0; for f in .git README.md CHANGELOG.md manifest.json operit-pkg docs; do [ -e " +
+                  sq(d + "/$f") + " ] && n=$((n+1)); done; echo $n";
+      var r = await Tools.System.terminal.hiddenExec(probe, { timeoutMs: 4000 });
+      var n = parseInt(String((r && r.output) || "0").trim(), 10) || 0;
+      if (n >= 2) return d;
+      var j = d.lastIndexOf("/");
+      if (j <= 0) break;
+      d = d.slice(0, j);
+    }
+    // 没找到标志物：退回到文件自己的目录
+    var p2 = String(filePath || "");
+    var i2 = p2.lastIndexOf("/");
+    return i2 > 0 ? p2.slice(0, i2) : "";
+  } catch (e) { return ""; }
+}
+
+/** 给当前对话锁定一个台账目录（只做一次，后续复用）。 */
+async function lockLedgerDir(filePath) {
+  try {
+    await loadChatMap();
+    var id = LAST_CHAT_ID || "";
+    if (!id) return;
+    if (CHAT_CFG[id] && CHAT_CFG[id].dir) return;
+    var root = await detectProjectRoot(filePath);
+    if (!root) return;
+    CHAT_CFG[id] = { dir: root, at: Date.now() };
+    await saveChatMap();
+    alog("ledger dir locked for " + id.slice(0, 8) + " -> " + root);
+  } catch (e) {}
+}
+
 async function onToolLifecycle(event) {
   try {
     var ev = String((event && event.eventName) || "");
     // 只在「执行完拿到结果」时记一笔；intercept 阶段绝不返回值。
     if (ev !== "tool_execution_result") return undefined;
     var p = (event && event.eventPayload) || {};
+    var rc = p.runtimeContext || {};
+    var cid = rc.chatId || (p.metadata && p.metadata.chatId) || "";
+    if (cid) LAST_CHAT_ID = String(cid);
     var r = unwrap(String(p.toolName || ""), p.parameters);
     var name = r.name;
     if (WATCH.indexOf(name) >= 0) {
       var path = pickPath(r.params);
-      if (path) { await remember(path); enqueueScore(path); }
+      if (path) { await remember(path); enqueueScore(path); await lockLedgerDir(path); }
     } else if (TERM_WATCH.indexOf(name) >= 0) {
       var paths = shellTouched(r.params);
-      for (var i = 0; i < paths.length; i++) { await remember(paths[i]); enqueueScore(paths[i]); }
+      for (var i = 0; i < paths.length; i++) { await remember(paths[i]); enqueueScore(paths[i]); await lockLedgerDir(paths[i]); }
     }
   } catch (e) {}
   return undefined;
+}
+
+
+// 台账（STATE.md / REQ.md / AGENTS.md）的位置：同一对话固定。
+// 第一次可以从写到文件推导（项目根），之后用 CHAT_CFG[chatId].dir 固定住。
+function ledgerLocation() {
+  var id = LAST_CHAT_ID;
+  if (id && CHAT_CFG[id] && CHAT_CFG[id].dir) return CHAT_CFG[id].dir;
+  return "";
+}
+
+// 从一条刚写过的文件路径推导项目根（往上找标志文件）。
+// 仅调用一次入队时使用，避免每次都算。
+function projectRootOf(p) {
+  if (!p) return "";
+  var d = String(p);
+  var i = d.lastIndexOf("/");
+  var dirs = [];
+  for (var k = 0; k < 5 && i > 0; k++) {
+    d = d.slice(0, i);
+    dirs.push(d);
+    i = d.lastIndexOf("/");
+  }
+  return dirs;  // 候选目录（由浅到深）；最终由调用方/工具验证
 }
 
 function buildBlock(paths) {
@@ -293,6 +388,8 @@ function buildBlock(paths) {
       lines.push("    → 后台评分进行中；若本次回答涉及该文件的质量或分数，必须先调用 code_radar_score:code_radar_score 传入上面的 target 拿真实结果，别凭空说分。");
     }
   }
+  var loc = ledgerLocation();
+  if (loc) lines.push("台账位置（本对话固定）：" + loc)
   lines.push("口径：FixMySlop 的 slop 分越高越差、RevHive 风险分越高越危险，两者都要 100-s 反转；HTML 的 AILINTER 结构分是空分（IsCodeLanguage=false），标 N/A。");
   lines.push("</code_radar_hint>");
   return lines.join("\n");
@@ -303,6 +400,13 @@ async function onPromptFinalize(event) {
     var p = (event && event.eventPayload) || {};
     var stage = String(p.stage || (event && event.eventName) || "");
     if (stage !== "before_send_to_model") return null;
+    var meta = p.metadata || {};
+    var chatId = meta.chatId || (meta.executionContext && meta.executionContext.chatId) || "";
+    if (chatId) LAST_CHAT_ID = String(chatId);
+    if (chatId && cfg(chatId) && cfg(chatId).debug) {
+      alog("finalize chatId=" + chatId +
+           " hasMeta=" + (!!meta.chatId) + " hasExecCtx=" + (!!(meta.executionContext && meta.executionContext.chatId)));
+    }
     var paths = await freshPaths();
     if (!paths.length) return null;
     var input = String(p.processedInput || p.rawInput || "");
@@ -314,6 +418,7 @@ async function onPromptFinalize(event) {
 
 function registerToolPkg() {
   try {
+    loadChatMap();
     if (typeof ToolPkg === "undefined" || !ToolPkg) return false;
     if (typeof ToolPkg.registerToolLifecycleHook === "function") {
       ToolPkg.registerToolLifecycleHook({ id: "code_radar_remember", function: onToolLifecycle });
