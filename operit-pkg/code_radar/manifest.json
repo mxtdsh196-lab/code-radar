@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "toolpkg_id": "com.operit.code_radar",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "api_version": "2.0.1",
   "author": [
     "mxtdsh196-lab"
@@ -12,8 +12,8 @@
     "en": "Code Radar"
   },
   "description": {
-    "zh": "代码写完自动打分：13 个采集器（AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改文件后下一轮自动提示，也可以当工具主动调用。给出 PASS/WARN/FAIL/BLOCKED、0-100 健康分、逐维度明细与门禁。",
-    "en": "Scores code after it is written: 13 collectors (AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt ...) normalized and weighted, with hard gates that override any score. Appends a hint after file edits and exposes a scoring tool. Returns PASS/WARN/FAIL/BLOCKED, a 0-100 health score, per-dimension detail and gates."
+    "zh": "改动后自动提示，可主动调用评分：13 个采集器（AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改动文件后下一轮自动附上提示，调用 code_radar_score 工具才真正出分，返回 PASS/WARN/FAIL/BLOCKED、0-100 健康分、逐维度明细与门禁。",
+    "en": "Automatic hint after edits, on-demand scoring: 13 collectors (AILINTER / FixMySlop / ai_slop_detector / codelens / jscpd / safe-anything / detekt ...) normalized and weighted with non-overridable hard gates. Edits attach a hint on the next turn; call the code_radar_score tool to actually run a score and get PASS/WARN/FAIL/BLOCKED, a 0-100 health score, per-dimension detail and gates."
   },
   "enabled_by_default": true,
   "subpackages": [
