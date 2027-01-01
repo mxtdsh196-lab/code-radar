@@ -27,7 +27,7 @@ mxtdsh196-lab
 ## description（市场短描述，直接粘贴）
 
 ```
-写完代码自动打分：13 个采集器（AILINTER / FixMySlop / slop-detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改文件后下一轮自动提示，也可当工具主动调。给出 PASS/WARN/FAIL/BLOCKED + 0-100 健康分 + 逐维度明细，带 SARIF 与 CI 退出码。
+改动后自动提示，可主动调用评分：13 个采集器（AILINTER / FixMySlop / slop-detector / codelens / jscpd / safe-anything / detekt 等）归一化加权，硬门禁一票否决。改文件后下一轮自动提示，也可当工具主动调。给出 PASS/WARN/FAIL/BLOCKED + 0-100 健康分 + 逐维度明细，带 SARIF 与 CI 退出码。
 ```
 
 ---
@@ -35,7 +35,7 @@ mxtdsh196-lab
 ## detail（市场长描述，直接粘贴）
 
 ```markdown
-# 代码写完，先问一句「多少分」
+# 改动后自动提示，按需主动评分
 
 AI 写完代码，你只能靠肉眼看。这个包把它变成一条确定性的流水线：
 13 个工具各自跑出结构化结果，归一化成「越高越健康」，加权成一个 0-100 的分，再拿硬门禁一票否决。
@@ -44,7 +44,7 @@ AI 写完代码，你只能靠肉眼看。这个包把它变成一条确定性�
 
 ## 能做什么
 
-- **改完代码自动提示**——不拦截工具、不阻塞回复，只在下一轮消息前附上 `<code_radar_hint>`，告诉你刚改了哪个文件、怎么跑分
+- **改动后自动提示，可主动调用评分**——不拦截工具、不阻塞回复，只在下一轮消息前附上 `<code_radar_hint>`，告诉你刚改了哪个文件、怎么跑分
 - **`code_radar_score` 工具**——AI 可自己调，传 `target` 返回 verdict
 - **硬门禁不可稀释**——密钥、严重漏洞、Rigour FAIL、安全高危、Kotlin error、
   `prove` HOLD，任一命中就 `BLOCKED`，`score=null`
@@ -108,6 +108,7 @@ Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS。
 
 - **AILINTER 对 HTML/CSS 是空分**（`IsCodeLanguage=false` 时给 100 分）——必须标 N/A，否则盖掉真实信号
 - **codelens 对 HTML 返回 `score=0` 但 `assessment=insufficient-data`**——必须判 `scored`，否则吃一个假 0
+- OpenCodeReview 只采集预览，不展示、不计分；RevHive 无 key 时不计入总分；实际计分项见 `verdict.scoring.weighted`
 
 ---
 
@@ -117,7 +118,7 @@ Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS。
 用 code_radar_score 给 src/app.py 打个分
 ```
 
-或者改完文件直接问：
+或者改完文件后按需主动调用评分：
 
 ```
 这个改动怎么样？
@@ -143,9 +144,9 @@ Python / Java / Kotlin / C-C++ / Go / Rust / JS-TS / HTML-CSS。
 
 ```
 operit-pkg/artifacts/code_radar.toolpkg
-大小：19768 字节
-sha256：aafe8e28e1e3e2d9d73c93b21f679020da5df9829a00494b7c5a5bd17a4f61ce
-Release：v1.9.2 — https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.9.2
+大小：21514 字节
+sha256：977ef50bb46e0ab25e09540e872caa707e6ef0444c0e7692fc34d9db1eede556
+Release：v1.9.3 — https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.9.3
 ```
 
 > 注意：`type` 必须是 `package` 而非 `toolpkg`；`formatVer` 才是 `toolpkg_v2`。
@@ -159,18 +160,18 @@ operit2 market publish artifact package \
   @market-detail.txt \
   dev_code \
   true \
-  1.9.2 \
+  1.9.3 \
   toolpkg_v2 \
   @market-changelog.txt \
   code-radar \
   com.operit.code_radar \
   github_release_asset \
-  https://github.com/mxtdsh196-lab/code-radar/releases/download/v1.9.2/code_radar.toolpkg \
+  https://github.com/mxtdsh196-lab/code-radar/releases/download/v1.9.3/code_radar.toolpkg \
   mxtdsh196-lab \
   code-radar \
-  v1.9.2 \
+  v1.9.3 \
   code_radar.toolpkg \
-  aafe8e28e1e3e2d9d73c93b21f679020da5df9829a00494b7c5a5bd17a4f61ce \
+  977ef50bb46e0ab25e09540e872caa707e6ef0444c0e7692fc34d9db1eede556 \
   2.0.1
 ```
 
@@ -186,6 +187,6 @@ operit2 market publish artifact package \
 ## 发布状态（2027-01-01）
 
 - v1.8.0 条目 `package-code-radar-artifact-1-8-0`：已被市场驳回（依赖开发机路径 + 命令注入风险 + hint 给可执行命令模板 + 包介绍）。
-- v1.9.2 已修复全部 4 条；资源自包含、动态临时目录、shell 单引号引用、hint 不再拼命令模板。
+- v1.9.3 已按市场 8 条审核意见逐项修复（版本对齐、相对路径、依赖提示、简介口径、禁自动下载、单文件范围、加载竞态、计分口径透明）。
 - 仓库：https://github.com/mxtdsh196-lab/code-radar
-- Release：https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.9.2
+- Release：https://github.com/mxtdsh196-lab/code-radar/releases/tag/v1.9.3
