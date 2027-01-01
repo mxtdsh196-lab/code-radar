@@ -29,7 +29,7 @@ ERR_SIG_RE = re.compile(
     r"(?:is not defined|Traceback|exitCode=\d+|SyntaxError|IndentationError|"
     r"ModuleNotFoundError|NameError|HTTP \d{3}|Error executing)"
 )
-EXTERNAL_NOISE_RE = re.compile(r"Embedding request failed|Memory recall injection|create_memory failed")
+EXTERNAL_NOISE_RE = re.compile(r"Embedding request failed|Memory recall injection|create_memory failed|Terminal session already has a command in progress")
 LOG_LINE_RE = re.compile(r"^(\d\d:\d\d:\d\d\.\d+) .*?\[operit_call_([0-9a-f]+)\] (.*)$")
 
 
