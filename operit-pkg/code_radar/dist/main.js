@@ -151,7 +151,7 @@ function buildBlock(paths) {
     "刚改过的文件（以下为 JSON 字符串，可原样作为 target 参数）："
   ];
   for (var i = 0; i < paths.length; i++) lines.push("  " + JSON.stringify(paths[i]));
-  lines.push("可调用工具 code_radar_score:code_radar_score，把上面任一字符串作为 target 传入，真跑一次评分（不跑也行，但别凭空说分）。");
+  lines.push("改动后自动提示到此为止；如需真实分数，可主动调用工具 code_radar_score:code_radar_score 并把上面任一字符串作为 target 传入（别凭空说分）。");
   lines.push("口径：FixMySlop 的 slop 分越高越差、RevHive 风险分越高越危险，两者都要 100-s 反转；HTML 的 AILINTER 结构分是空分（IsCodeLanguage=false），标 N/A。");
   lines.push("</code_radar_hint>");
   return lines.join("\n");
