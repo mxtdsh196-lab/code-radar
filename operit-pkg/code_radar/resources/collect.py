@@ -120,6 +120,18 @@ def collect_ailinter(target: Path, cwd: Path) -> dict:
         }
     secrets = data.get("secret_scan") or []
     vulns = data.get("vulnerability_scan") or []
+    # AILINTER's generic-api-key rule fires on identifier-like strings and short
+    # fragments (e.g. "ailinter.secrets_found", a date literal).  The `secret`
+    # field is redacted ("AKIA...MPLE"), so length/shape cannot separate real
+    # from noise. Use rule_id instead: provider-specific rules (aws-access-token,
+    # ghp_, etc.) are high confidence; generic-api-key alone is low confidence
+    # and must not gate.
+    def _secret_confident(s) -> bool:
+        return str(s.get("rule_id") or "") != "generic-api-key"
+    confident_secrets = [s for s in secrets if _secret_confident(s)]
+    low_conf_secrets = [s for s in secrets if not _secret_confident(s)]
+
+    vulns = data.get("vulnerability_scan") or []
     scores = [r["score"] for r in rows if isinstance(r.get("score"), (int, float))]
 
     # AILINTER treats html/css as non-code; its structural score there is not a
@@ -135,7 +147,12 @@ def collect_ailinter(target: Path, cwd: Path) -> dict:
         "quality_score": round(sum(struct_scores) / len(struct_scores), 2) if struct_scores else None,
         "all_files_score": round(sum(scores) / len(scores), 2) if scores else None,
         "structural_files": len(structured),
-        "secrets_found": len(secrets),
+        "secrets_found": len(confident_secrets),
+        "secrets_low_confidence": len(low_conf_secrets),
+        "secrets_low_confidence_items": [
+            {"rule": x.get("rule_id"), "line": x.get("line"), "secret": x.get("secret")}
+            for x in low_conf_secrets[:10]
+        ],
         "vulns_found": len(vulns),
         "critical_vulns": sum(1 for v in vulns if str(v.get("severity", "")).lower() in ("critical", "alert")),
         "files": files,
