@@ -227,10 +227,32 @@ def aggregate(raw: dict, lang: str = "default") -> dict:
     if issue_hard:
         gates.append({"source": "issues", "reason": "critical issue marked hard_gate"})
 
+    missing = raw.get("missing_dependencies") or []
+    no_scorer = den <= 0
+    if no_scorer and not gates:
+        # Never report a bare FAIL when no weighted scorer produced a number.
+        gates.append({
+            "source": "dependencies",
+            "reason": "no usable weighted scorer; " +
+                      (("missing: " + ", ".join(missing) + ". " + (raw.get("install_hint") or "")) if missing
+                       else "install ailinter / fixmyslop / slop-detector / codelens / jscpd / safe-anything"),
+        })
+
     status = "BLOCKED" if gates else (
         "PASS" if final_score is not None and final_score >= 75 else
         "WARN" if final_score is not None and final_score >= 55 else "FAIL"
     )
+
+    # Explicitly declare what counts toward the score vs reference/gates only.
+    scoring = {
+        "weighted": [k for k, w in weights.items() if w > 0 and (norm.get(k) or {}).get("available")],
+        "unavailable_weighted": [k for k, w in weights.items() if w > 0 and not (norm.get(k) or {}).get("available")],
+        "reference_only": ["codelens", "jscpd", "karpeslop", "codemetrics", "detekt", "prove", "ocr", "safety"],
+        "gates_only": ["rigour", "ailinter.secrets_found", "ailinter.critical_vulns",
+                       "fixmyslop.fail_on_hit", "safe_anything", "detekt", "prove", "dependencies"],
+        "note": "OpenCodeReview (ocr) is preview-only: neither displayed nor scored. "
+                "RevHive risk score is reference-only without LLM_API_KEY and not in the weighted total.",
+    }
 
     return {
         "status": status,
@@ -257,6 +279,9 @@ def aggregate(raw: dict, lang: str = "default") -> dict:
         },
         "gates": gates,
         "weights": weights,
+        "scoring": scoring,
+        "missing_dependencies": missing,
+        "install_hint": raw.get("install_hint") or "",
     }
 
 
