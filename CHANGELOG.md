@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.5 — 2027-01-01
+
+- **多语言权重修复**：`slop-detector --json <file>` 对 Go/Rust/JS/TS 返回项目形态 JSON（`weighted_deficit_score`），`collect_ai_slop_detector` 原先只读单文件形态 `deficit_score`，导致这些语言上 0.60 主权重静默失效。现在两种形态都接受并记录 `shape`；Rust 实测 `coverage=1`，三项加权全开。
+- **采集器语言边界明确**：`slop-detector` 真实支持 Python/JS/TS/Go/Rust，Java/C++ 等返回明确不可用原因；`SLOT_EXT` 与之对齐，不再对不支持的语言白跑。
+- **实测矩阵**：Rust/Go/Java/C++/TS/HTML 六语言均可独立打分；Rust/Go/TS 三项加权全覆盖，Java/C++/HTML 由 AILINTER + FixMySlop 加权并依赖重归一化。
+
 ## 1.9.4 — 2027-01-01
 
 - **修复 VFS 路径评分失败**：`write_file` 写入的文件路径形如 `/operitapp/outputs/...`（VFS），hint 原样给出但评分工具只在 proot 侧探测，导致「目标不存在」。现在 `resolveTarget` 先试 proot，再回退 `Tools.Files.read` 读出 VFS 内容并落到 RADAR_DIR 临时副本（保留扩展名供语言路由），评分后清理。实测 hint 中的三条 `/operitapp/outputs/...` 路径全部 PASS 100；`/tmp/cr-clean/good.py` PASS 92.23；不存在路径与特殊字符路径回归通过。
