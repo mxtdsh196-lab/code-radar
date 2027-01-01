@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2 — 2027-01-01
+
+- 版本号三方统一：manifest / GitHub Release / 市场条目版本均为 `1.9.2`。功能与 1.9.0 一致，仅 manifest version 递增以消除市场版本冲突。
+
 ## 1.9.0 — 2027-01-01
 
 - **自包含资源**：`collect.py` / `code_radar.py` 通过 `manifest.resources` 内嵌进 ToolPkg；`code_radar_score` 运行时用 `ToolPkg.readResource` 解出内容，写到 proot 可见的 `/tmp/.code_radar_pkg` 执行，彻底去掉开发机项目路径与硬编码 identity 路径。实测在没有任何本地项目目录的前提下 `good.py` PASS 92.23。
