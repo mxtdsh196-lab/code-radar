@@ -30,6 +30,7 @@ var RADAR_DIR = "/tmp/.code_radar_pkg";
 var PROCESS_PY = "";
 var LOAD_PROMISE = null;
 
+function alog(m) { try { if (typeof console !== "undefined" && console.info) console.info("[proc_auto] " + m); } catch (e) {} }
 function q(v) { return "'" + String(v).replace(/'/g, "'\\''") + "'"; }
 function sh(cmd, t) { return Tools.System.terminal.hiddenExec(cmd, { timeoutMs: t || 60000 }); }
 function wrap(p) {
@@ -52,17 +53,19 @@ function ensureScript() {
   if (LOAD_PROMISE) return LOAD_PROMISE;
   LOAD_PROMISE = (async function () {
     try {
-      if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") return false;
-      if (typeof Tools === "undefined" || !Tools.Files || typeof Tools.Files.read !== "function") return false;
+      if (typeof ToolPkg === "undefined" || !ToolPkg || typeof ToolPkg.readResource !== "function") { alog("no ToolPkg.readResource"); return false; }
+      if (typeof Tools === "undefined" || !Tools.Files || typeof Tools.Files.read !== "function") { alog("no Tools.Files.read"); return false; }
       var v = await ToolPkg.readResource("process_py", "process_radar.py");
-      if (!v) return false;
+      if (!v) { alog("readResource returned empty"); return false; }
+      alog("resource path: " + v);
       var c = await Tools.Files.read(v);
       var src = (c && (c.content || c.text)) || "";
-      if (!src) return false;
+      if (!src) { alog("read file returned empty for " + v); return false; }
       PROCESS_PY = RADAR_DIR + "/process_radar.py";
       await writeProotFile(PROCESS_PY, src);
+      alog("scripts ready: " + PROCESS_PY + " bytes=" + src.length);
       return true;
-    } catch (e) { PROCESS_PY = ""; return false; }
+    } catch (e) { alog("ensure err: " + e); PROCESS_PY = ""; return false; }
     finally { LOAD_PROMISE = null; }
   })();
   return LOAD_PROMISE;
