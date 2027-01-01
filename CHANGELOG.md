@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.3 — 2027-01-01
+
+- `process_radar_score` 加载脚本增加 `[proc_auto]` 日志：resource 路径、失败原因；定位到“Terminal session already has a command in progress”是失败主因（工具调用与终端会话争用）。
+- 噪声过滤补充该终端冲突签名；修后本项目 PASS 92.5（error_recurrence 1）。
+
 ## 2.0.1 — 2027-01-01
 
 - **自动文档自寻项目根**：`discover_root()` 从传入路径往上找（有 `.git` 或有 ≥2 个标志物：README/CHANGELOG/manifest.json/operit-pkg/docs）。传子目录 `operit-pkg/code_radar/packages` 或文件 `docs/PROCESS_RADAR.md` 都能正确落到项目根。
