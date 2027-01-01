@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import shutil
+import sys
 import tempfile
 import subprocess
 import concurrent.futures
@@ -360,30 +361,38 @@ def collect_safe_anything(target: Path, cwd: Path) -> dict:
 def collect_karpeslop(target: Path, cwd: Path) -> dict:
     """CodeDeficient/KarpeSlop slop index for JS/TS (higher = worse).
 
-    Verified 2026-12-31: writes ``ai-slop-report.json`` in the scan directory
-    by default; CLI options ``--report`` / ``--fail-on`` are rejected by the
-    installed version, so pass no extra flags except optional ``--strict``.
-    ``slopIndex.total`` is normalized per 1,000 application lines.
+    Only runs a locally installed FIXED version (`karpeslop` on PATH or
+    /usr/local/lib/node_modules/karpeslop), never downloads via npx.
+    Runs in an isolated temp copy so existing ai-slop-report.json files in the
+    user's project are never overwritten, and no report is left behind.
     """
-    exe = _exe("npx")
+    exe = _exe("karpeslop")
     if not exe:
-        return {"available": False, "reason": "npx not installed"}
+        fixed = Path("/usr/local/lib/node_modules/karpeslop/bin/karpeslop.js")
+        if fixed.exists() and _exe("node"):
+            exe = None  # resolved as argv below
+        else:
+            return {"available": False,
+                    "reason": "karpeslop not installed locally (fixed version required; no auto-download)"}
     ext = target.suffix.lower() if target.is_file() else ""
-    if ext not in (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs") and target.is_file():
+    if target.is_file() and ext not in (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"):
         return {"available": False, "reason": "KarpeSlop only scans JS/TS"}
-    scan_dir = target.parent if target.is_file() else target
-    report = scan_dir / "ai-slop-report.json"
-    existed = report.exists()
-    try:
-        _run([exe, "--yes", "karpeslop@latest", str(target)], cwd)
+    argv0 = [exe] if exe else [_exe("node"), str(fixed)]
+    with tempfile.TemporaryDirectory(prefix="cr_karpeslop_") as td:
+        tmp = Path(td) / ("target" + (target.suffix if target.is_file() else ""))
+        if target.is_file():
+            shutil.copy2(target, tmp)
+        else:
+            shutil.copytree(target, tmp, ignore=shutil.ignore_patterns(
+                "node_modules", ".git", "dist", "build", "ai-slop-report.json"))
+        _run(argv0 + [str(tmp)], cwd=tmp)
+        report = tmp / "ai-slop-report.json"
         if not report.exists():
-            return {"available": False, "reason": "no ai-slop-report.json produced"}
-        data = json.loads(report.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        return {"available": False, "reason": str(exc)[:160]}
-    finally:
-        if not existed:
-            report.unlink(missing_ok=True)
+            report = tmp.parent / "ai-slop-report.json"
+        try:
+            data = json.loads(report.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            return {"available": False, "reason": f"no valid report in temp copy: {str(exc)[:120]}"}
     idx = data.get("slopIndex") or {}
     return {
         "available": True,
@@ -531,17 +540,20 @@ def collect_rigour(target: Path, cwd: Path) -> dict:
 
 
 def collect_ocr(target: Path, cwd: Path) -> dict:
+    """OpenCodeReview: preview-only offline; NOT displayed or scored."""
     exe = _exe("ocr")
     if not exe:
-        return {"available": False, "reason": "ocr not installed"}
+        return {"available": False, "reason": "ocr not installed (preview only, not scored)"}
     code, out, err = _run([exe, "delegate", "preview"], cwd)
     if code != 0:
-        return {"available": False, "reason": f"delegate preview failed (exit {code})"}
+        return {"available": False, "reason": f"delegate preview failed (exit {code}); preview only, not scored"}
     files = [l.strip()[2:].strip() for l in out.splitlines() if l.strip().startswith("- `")]
     return {
         "available": bool(files),
         "mode": "delegate-preview",
-        "note": "native review needs a model endpoint; only file selection is offline",
+        "scored": False,
+        "displayed": False,
+        "note": "preview only; native review needs an LLM endpoint, so OpenCodeReview is neither displayed nor scored",
         "files": files,
     }
 
@@ -553,18 +565,34 @@ def main() -> int:
     ap.add_argument("--prove-before", help="slop-detector snapshot JSON taken before the fix")
     args = ap.parse_args()
 
-    target = Path(args.target).resolve()
+    raw_target = Path(args.target)
+    # Resolve relative paths against the caller's real cwd (NOT the script directory).
+    if not raw_target.exists():
+        print(json.dumps({"error": "target_not_found", "target": str(raw_target),
+                          "hint": "Path does not exist relative to current working directory; use an absolute path."},
+                         ensure_ascii=False), file=sys.stderr)
+        return 2
+    target = raw_target.resolve()
     cwd = target.parent if target.is_file() else target
     exts = target_exts(target)
     has_js_ts = exts is None or bool(exts & JS_TS_EXT)
     has_kotlin = exts is None or bool(exts & KOTLIN_EXT)
     has_slot = exts is None or bool(exts & SLOT_EXT)
     skip = lambda reason: {"available": False, "reason": reason}
+
+    # Hard dependencies needed for a meaningful score. Missing ones are reported
+    # explicitly instead of falling silently to FAIL.
+    required = ["ailinter", "fixmyslop", "slop-detector", "codelens", "jscpd", "safe-anything"]
+    missing_deps = [name for name in required if not _exe(name)]
+
     jobs = {
         "ailinter": lambda: collect_ailinter(target, cwd),
         "fixmyslop": lambda: collect_fixmyslop(target, cwd),
         "revhive": lambda: collect_revhive(target, cwd),
-        "rigour": lambda: collect_rigour(target, cwd),
+        # Single-file scoring must not run repo-wide rigour review -- other
+        # files in the same repository would block scoring of this file.
+        "rigour": (lambda: skip("single-file scoring: repo-wide rigour skipped")) if target.is_file()
+                  else (lambda: collect_rigour(target, cwd)),
         "ocr": lambda: collect_ocr(target, cwd),
         "ai_slop_detector": (lambda: collect_ai_slop_detector(target, cwd)) if has_slot else (lambda: skip("no slop-detector language in target")),
         "codelens": lambda: collect_codelens(target, cwd),
@@ -575,7 +603,8 @@ def main() -> int:
         "detekt": (lambda: collect_detekt(target, cwd)) if has_kotlin else (lambda: skip("no Kotlin in target")),
         "prove": lambda: collect_prove(target, cwd, args.prove_before),
     }
-    raw = {"target": str(target)}
+    raw = {"target": str(target), "missing_dependencies": missing_deps,
+           "install_hint": ("Install missing tools: " + ", ".join(missing_deps)) if missing_deps else ""}
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = {pool.submit(fn): name for name, fn in jobs.items()}
         for fut in concurrent.futures.as_completed(futures):
@@ -584,7 +613,7 @@ def main() -> int:
                 raw[name] = fut.result()
             except Exception as exc:
                 raw[name] = skip(f"collector error: {exc}"[:160])
-    raw = {k: raw[k] for k in ["target"] + list(jobs) if k in raw}
+    raw = {k: raw[k] for k in ["target", "missing_dependencies", "install_hint"] + list(jobs) if k in raw}
     text = json.dumps(raw, ensure_ascii=False, indent=2)
     if args.out == "-":
         print(text)
