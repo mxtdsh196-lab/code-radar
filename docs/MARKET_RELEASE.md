@@ -171,7 +171,7 @@ operit2 market publish artifact package \
   code-radar \
   v3.1.20 \
   code_radar.toolpkg \
-  5339c4730fb136ef693157ea39177378a3303a3232832ef6dfadb2d62c635ad4 \
+  8cede8f9fdfc2b06a5dcb98234b11c42c4eae0f0c814b9072ca57e0a129582ab \
   2.0.1
 ```
 
@@ -184,9 +184,10 @@ operit2 market publish artifact package \
 5. 关联仓库填 `https://github.com/mxtdsh196-lab/code-radar`
 6. 提交审核
 
-## 发布状态（2027-01-01）
+## 发布状态（2027-01-02）
 
-- v1.8.0 条目 `package-code-radar-artifact-1-8-0`：已被市场驳回（依赖开发机路径 + 命令注入风险 + hint 给可执行命令模板 + 包介绍）。
-- v1.9.5 已按市场 8 条审核意见逐项修复，补 VFS 路径回退与多语言权重修复（版本对齐、相对路径、依赖提示、简介口径、禁自动下载、单文件范围、加载竞态、计分口径透明）。
+- v1.8.0 条目 `package-code-radar-artifact-1-8-0` 曾被驳回（security-risk，8 条）。
+- v3.1.20 已按 8 条逐项修复并提交市场：`stateCode=pending`、`reasonCodes=[]`、版本 `package-code-radar-artifact-1-8-0-v-3-1-20`。
+- 关键修复：按 chatId 隔离文件/评分/台账；默认只提示不自动跑分；简介列清计分项/门禁项/参考项；根目录探测不回退子目录；外部项目可用自己的版本/制品文件；并发评分等同一份脚本就绪；README 补启用与依赖步骤、示例改绝对路径；日志只回错误类别与复发次数。
 - 仓库：https://github.com/mxtdsh196-lab/code-radar
 - Release：https://github.com/mxtdsh196-lab/code-radar/releases/tag/v3.1.20
