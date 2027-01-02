@@ -1,8 +1,13 @@
 # Changelog
 
-## 3.1.19 — 2027-01-01
+## 3.1.20 — 2027-01-01
 
-收尾清理：去除生命周期诊断占位记录；`/radar status` 的“最近一次自动评分”只显示真实结果。修复：`radarLocateProject` 缺失导致钩子全静默失败、`inProjectRoot` 缺失导致跨项目后台打分、配置目录 owner 不一致，均已在本轮修复。
+- **子包默认启用**：`code_radar_score`、`process_radar_score` 的 `enabledByDefault` 改为 `true`，装包后评分工具直接可用。
+- **文档补齐安装/启用步骤**：README 安装节新增 `operit2 package enable code_radar_score` / `operit2 package enable process_radar_score` / `operit2 package show com.operit.code_radar` 核验与依赖说明。
+- **修正默认行为描述**：默认只提示、不自动跑分（`autoScore=false`），在雷达控制台或 `/radar on` 显式开启后才自动评分。
+- **绝对路径示例**：AI 主动调用评分的示例改为 `/abs/path/to/project/src/app.py`，并说明相对路径按当前终端工作目录解析、同名文件请带项目路径。
+- 保留前版修复：核心函数缺失导致钩子静默失败、跨项目后台打分、配置目录 owner 不一致、密钥扫描误报、非代码文件假高分、外部项目兼容。
+- 控制台与命令：`/radar status | on | off`，以及工具箱里的雷达控制台。
 
 ## 3.1.18 — 2027-01-01
 
