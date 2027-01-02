@@ -7,7 +7,7 @@
     "en": "Scores project process: recovery (STATE.md), fidelity (version/sha consistency, REQ ledger), efficiency (error recurrence). Hard gates. Read-only."
   },
   "category": "Code",
-  "enabledByDefault": false,
+  "enabledByDefault": true,
   "tools": [
     {
       "name": "process_radar_score",
