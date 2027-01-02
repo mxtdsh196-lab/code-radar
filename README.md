@@ -25,15 +25,24 @@
 
 ## 安装
 
-> **v3.1.19**：脚本已内嵌在包内 `resources/`，评分工具运行时解出到 `/tmp/.code_radar_pkg` 执行，**不依赖开发机项目路径**；所有外部路径经 shell 单引号安全引用，防止命令注入。
+> **v3.1.20**：脚本已内嵌在包内 `resources/`，评分工具运行时解出到 `/tmp/.code_radar_pkg` 执行，**不依赖开发机项目路径**；所有外部路径经 shell 单引号安全引用，防止命令注入。
 
-Operit 内（推荐）：从市场搜索「AI 代码评分雷达」（条目 `package-code-radar-artifact-1-8-0`（版本 3.1.19））安装，
-或直接导入 release 附件 `code_radar.toolpkg`，在包管理中启用。
+Operit 内（推荐）：从市场搜索「AI 代码评分雷达」安装，
+或直接导入 release 附件 `code_radar.toolpkg`。
 
 ```bash
+# 1. 导入并启用容器包
 operit2 package import /path/to/code_radar.toolpkg
 operit2 package enable com.operit.code_radar
+# 2. 启用两个子包（工具在子包里；新装默认已开启，如关闭请手动开）
+operit2 package enable code_radar_score
+operit2 package enable process_radar_score
+# 3. 确认工具可见（应出现 code_radar_score 与 process_radar_score）
+operit2 package show com.operit.code_radar
 ```
+
+依赖（可选，按需装；缺的采集器会标 `available:false` 并给出提示，不会打断其他工具）：
+`ailinter`、`fixmyslop`、`rigour`、`slop-detector`、`codelens`、`jscpd`、`safe-anything`、`codemetrics`；`detekt` 需 Java 21。
 
 命令行使用：
 
@@ -42,11 +51,10 @@ python3 collect.py /path/to/repo --out raw.json
 python3 code_radar.py --input raw.json --lang /path/to/repo
 ```
 
-依赖：`ailinter`、`fixmyslop`、`rigour`、`slop-detector`、`codelens`、`jscpd`、`safe-anything`、`codemetrics`；`detekt` 需 Java 21。缺失的采集器标为 `available: false`，不会打断其他工具。
 
 ## 使用
 
-### 自动提示 + 后台自动评分（Operit）
+### 自动提示（Operit，默认只提示不跑分）
 
 修改文件（`write_file` / `edit_file` / 终端写入）后，下一轮消息前会自动附加：
 
@@ -59,13 +67,16 @@ python3 code_radar.py --input raw.json --lang /path/to/repo
 
 不拦截工具调用，不阻塞回复。
 
-检测到写入后还会**后台自动跑一次真评分**，下一轮 hint 里直接带 verdict（如 `PASS 99.75`）——不需要额外叫一次工具。
+**默认不自动跑分**（安全）：hint 只列路径，需要分数时调用 `code_radar_score`。
+想让它后台自动跑，可在控制台「雷达控制台」打开「写文件后自动打分」，或命令 `/radar on`（开关存在 `config.json` 的 `autoScore`）；开启后下一轮 hint 直接带 verdict。
 
 ### AI 主动打分
 
 ```
-code_radar_score:code_radar_score {"target": "/path/to/file.py"}
+code_radar_score:code_radar_score {"target": "/abs/path/to/project/src/app.py"}
 ```
+
+> `target` 建议用**项目根下的绝对路径**（或直接传项目根目录）。相对路径按当前终端工作目录解析；同名文件请带项目路径以避免歧义。
 
 返回：
 
