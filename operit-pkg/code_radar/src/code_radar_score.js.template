@@ -7,7 +7,7 @@
     "en": "Composite score for a file or directory: 13 collectors, normalized weighting and hard gates. Read-only."
   },
   "category": "Code",
-  "enabledByDefault": false,
+  "enabledByDefault": true,
   "tools": [
     {
       "name": "code_radar_score",
